@@ -126,3 +126,29 @@ test('choosing another read is not pulled back by the link', async ({
     new RegExp(`read=${encodeURIComponent(NEWER)}$`),
   )
 })
+
+test('a read with no version shows the agent name alone', async ({
+  page,
+}) => {
+  await stubReads(page)
+  // A sample has no package, so the backend stamps it `unknown`.
+  await page.route('**/api/reads', route =>
+    route.fulfill({
+      json: {
+        reads: [{
+          path: NEWER,
+          agent: 'david',
+          agent_version: 'unknown',
+          id: '2026-09-20',
+          conversations: 1,
+          has_feedback: false,
+        }],
+      },
+    }),
+  )
+  await page.goto('/#/reads')
+
+  const option = select(page).locator('option')
+  await expect(option).toContainText('david · 2026-09-20')
+  await expect(option).not.toContainText('unknown')
+})

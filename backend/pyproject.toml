@@ -1,6 +1,6 @@
 [project]
 name = "agents7-ui-backend"
-version = "0.50.3"
+version = "0.50.4"
 requires-python = ">=3.11"
 dependencies = [
     "fastapi>=0.115.0",
@@ -56,4 +56,4 @@ dev = ["pytest>=8.0", "pre-commit>=4.0"]
 # To try an unreleased framework change, install a checkout over it:
 # `uv pip install -e <framework checkout>`; the next `uv sync` puts the
 # tag back. `Dockerfile.backend` installs the same tag.
-agents7 = { git = "https://github.com/carlospinto4p/agents7", tag = "v9.25.9" }
+agents7 = { git = "https://github.com/carlospinto4p/agents7", tag = "v9.27.3" }

@@ -261,8 +261,8 @@ async def run_agent(agent_name: str, request: Request) -> dict:
         raise HTTPException(
             status_code=422,
             detail=(
-                f"Unknown agent_type '{agent_type}' in config — "
-                f"must be one of: {list(AGENT_TYPE_MAP) + ['pipeline']}"
+                f"Unknown agent_type '{agent_type}' in config. "
+                f"It must be one of: {list(AGENT_TYPE_MAP) + ['pipeline']}"
             ),
         )
     if agent_type == "tool":

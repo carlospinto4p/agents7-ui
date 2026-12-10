@@ -133,7 +133,7 @@
 <div class="eval-page">
   <div class="page-header">
     <h2>Evaluation</h2>
-    <p class="intro-desc">Measures accuracy against a golden dataset — curated inputs with known expected outputs. Results include an overall score, accuracy per output field, a per-category breakdown, what the run cost in calls, tokens, time and money, and a mismatch list for every failure. A tool agent is scored on its trajectory instead: which tools it called, in what order, with which arguments.</p>
+    <p class="intro-desc">Measures accuracy against a golden dataset: curated inputs with known expected outputs. Results include an overall score, accuracy per output field, a per-category breakdown, what the run cost in calls, tokens, time and money, and a mismatch list for every failure. A tool agent is scored on its trajectory instead: which tools it called, in what order, with which arguments.</p>
   </div>
 
   <div class="controls">

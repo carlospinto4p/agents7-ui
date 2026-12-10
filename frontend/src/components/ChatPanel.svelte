@@ -308,7 +308,7 @@
       }
       saveReadNote =
         `Saved ${data.turns} turns to ${data.path}/` +
-        `${data.conversation_id}.json`
+        `${data.conversation_id}.json.`
       savedReadHref =
         `#/reads?read=${encodeURIComponent(data.path)}` +
         `&conv=${encodeURIComponent(data.conversation_id)}`
@@ -394,7 +394,7 @@
     >
       {saveReadNote}
       {#if savedReadHref}
-        — <a href={savedReadHref} data-testid="open-read">open it on
+        <a href={savedReadHref} data-testid="open-read">Open it on
         the Reads page</a>
       {/if}
     </p>
@@ -412,7 +412,7 @@
     {:else if messages.length === 0 && canOpen}
       <div class="opening">
         <p class="empty-msg">
-          Session started — say something, or let {agentName} open.
+          Session started. Say something, or let {agentName} open.
         </p>
         <button
           class="open-btn"
@@ -424,7 +424,7 @@
         </button>
       </div>
     {:else if messages.length === 0}
-      <p class="empty-msg">Session started — say something.</p>
+      <p class="empty-msg">Session started. Say something.</p>
     {:else}
       {#each messages as msg}
         <div class="bubble {msg.role}" class:thinking={!msg.text}>

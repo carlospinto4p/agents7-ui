@@ -162,7 +162,7 @@
       {:else}
         <select bind:value={agentName}>
           {#each agents as a}
-            <option value={a.name}>{a.name} — {a.agent_type}</option>
+            <option value={a.name}>{a.name} ({a.agent_type})</option>
           {/each}
         </select>
       {/if}
@@ -237,13 +237,13 @@
 
   {#if contextFields.length}
     <p class="context-hint">
+      Set these before the first message. Changing one starts a fresh
+      conversation.
       {#each contextFields as p, i (p.name)}
         {i > 0 ? ' · ' : ''}<strong>{p.name}</strong>{p.description
-          ? ` — ${p.description}`
+          ? `: ${p.description}`
           : ''}
       {/each}
-      — set before the first message; changing one starts a fresh
-      conversation.
       {#each derivedFields as p (p.name)}
         <span class="context-derived" data-derived-param={p.name}>
           <strong>{p.name}</strong> is worked out from
@@ -261,7 +261,7 @@
   {:else if needsModel}
     <p class="override-warn">
       {#if modelIsList}
-        No Ollama model to run {ovProvider} with — install one, or pick
+        No Ollama model to run {ovProvider} with. Install one, or pick
         a different provider.
       {:else}
         Enter a model name to chat with {ovProvider}.

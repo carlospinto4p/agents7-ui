@@ -13,7 +13,7 @@ WORKDIR /app
 # openai_compat providers raise ImportError the moment an engine is
 # built, so any agent or Chatter-page override using one fails in the
 # image while working locally.
-ARG AGENTS7_TAG=v9.25.9
+ARG AGENTS7_TAG=v9.27.3
 RUN uv pip install --system \
     "agents7[anthropic,openai] @ https://github.com/carlospinto4p/agents7/archive/refs/tags/${AGENTS7_TAG}.tar.gz"
 

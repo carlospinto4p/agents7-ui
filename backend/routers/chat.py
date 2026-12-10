@@ -1006,7 +1006,7 @@ async def save_as_read(session_id: str, request: Request) -> dict:
             status_code=409,
             detail=(
                 f"{read_id}/{conversation_id}.json already exists. "
-                f"Choose another name — a recording is paid for and "
+                f"Choose another name. A recording is paid for, so it "
                 f"is never overwritten."
             ),
         )

@@ -147,7 +147,7 @@
   <div class="page-header">
     <div>
       <h2>Engine</h2>
-      <p class="intro-desc"><strong>Loaded</strong> — in VRAM, responds without delay. <strong>Idle</strong> — installed but not in memory, loads on the next request.</p>
+      <p class="intro-desc"><strong>Loaded</strong>: in VRAM, responds without delay. <strong>Idle</strong>: installed but not in memory, loads on the next request.</p>
     </div>
     <div class="header-actions">
       {#if anyLoaded}
@@ -166,7 +166,7 @@
   {#if error}
     <p class="msg error">Error: {error}</p>
   {:else if data?.error}
-    <p class="msg error">Ollama unreachable — {data.error}</p>
+    <p class="msg error">Ollama unreachable: {data.error}</p>
   {:else if !data}
     <p class="msg muted">Loading…</p>
   {:else if data.models.length === 0}

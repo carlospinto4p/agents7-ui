@@ -110,7 +110,7 @@
 
   let runnerDesc = $derived(
     runnerFields.length > 0 || (runnerIsText && runnerExInput != null)
-      ? 'Prefilled from a sample input — edit the values and Run.'
+      ? 'Prefilled from a sample input. Edit the values and Run.'
       : isToolAgentSelected
         ? 'Ask this agent a question in plain text.'
         : "Enter a JSON object matching this agent's input."
@@ -642,7 +642,7 @@
                       {#if step.result != null}
                         <pre class="tool-result" class:rejected={step.error != null}>{step.result}</pre>
                       {:else}
-                        <p class="muted">No result — the loop ended before this call returned.</p>
+                        <p class="muted">No result. The loop ended before this call returned.</p>
                       {/if}
                     </div>
                   </div>
@@ -892,7 +892,7 @@
                   <p class="char-text">{prose(guard.persona_summary)}</p>
                 {:else}
                   <p class="char-text muted">
-                    Not set in the config — derived from the persona{
+                    Not set in the config, so derived from the persona{
                       scene ? ' and scene' : ''}.
                   </p>
                 {/if}

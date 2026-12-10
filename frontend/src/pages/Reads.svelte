@@ -292,7 +292,7 @@
       >
         {#each reads as r (r.path)}
           <option value={r.path}>
-            {r.agent} v{r.agent_version} · {r.id}
+            {r.agent}{r.agent_version === 'unknown' ? '' : ` v${r.agent_version}`} · {r.id}
             ({r.conversations} conversation{r.conversations === 1 ? '' : 's'}{r.has_feedback ? ', feedback' : ''})
           </option>
         {/each}
@@ -332,8 +332,7 @@
       {#if !detail.has_read_spec}
         <p class="nospec">
           No <code>read.yml</code> in this folder, so there are no
-          verdicts or notes — the recordings are shown on their own.
-          Feedback works either way.
+          verdicts or notes. You can still add feedback.
         </p>
       {/if}
       {#if review && detail.caveat}
@@ -452,7 +451,7 @@
           {/each}
           {#if !golden.length}
             <span class="muted small">
-              none — store the corrections, not the conversations
+              None yet. Store the corrections, not the conversations.
             </span>
           {/if}
         </div>

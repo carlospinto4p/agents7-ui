@@ -433,7 +433,7 @@
 
       <div class="page-intro">
         <h1 class="page-title">Runner</h1>
-        <p class="intro-desc"><strong>Single</strong> — type inputs and get the structured output immediately. <strong>Batch</strong> — paste or upload JSONL to process up to 4 rows in parallel.</p>
+        <p class="intro-desc"><strong>Single</strong>: type inputs and get the structured output immediately. <strong>Batch</strong>: paste or upload JSONL to process up to 4 rows in parallel.</p>
       </div>
 
       <div class="runner-header">
@@ -615,7 +615,7 @@
                       {#if step.result != null}
                         <pre class="tool-result" class:rejected={step.error != null}>{step.result}</pre>
                       {:else}
-                        <p class="state-msg">No result — the loop ended before this call returned.</p>
+                        <p class="state-msg">No result. The loop ended before this call returned.</p>
                       {/if}
                     </div>
                   </div>
@@ -707,7 +707,7 @@
           {/if}
 
           <div class="field">
-            <span class="label">Input (JSONL — one object per line)</span>
+            <span class="label">Input (JSONL, one object per line)</span>
             <textarea
               bind:value={jsonlText}
               rows="6"
@@ -750,7 +750,7 @@
         {#if results.length > 0}
           <div class="results">
             <div class="results-header">
-              <span class="results-title">Results — {doneCount}/{results.length}{batchDuration != null ? ` · ${batchDuration}s` : ''}</span>
+              <span class="results-title">Results: {doneCount}/{results.length}{batchDuration != null ? ` · ${batchDuration}s` : ''}</span>
               <span class="pill pass">{passCount} passed</span>
               <span class="pill fail">{failCount} failed</span>
               {#if doneCount > 0}

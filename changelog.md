@@ -2,6 +2,15 @@
 ## Changelog - agents7 UI
 
 
+### v0.50.4 - 10th December 2026
+
+- Fixed `frontend/src/pages/Reads.svelte`: the read picker shows the agent name alone when a read has no version (a sample), instead of `david vunknown`.
+- Updated the framework pin to v9.27.3 (`backend/pyproject.toml`, `Dockerfile.backend`), which does the same for the Agent row of a read's Run block.
+- Removed em dashes from on-screen text:
+  - `frontend/src/`: the Chatter, Eval, Engine, Runner, Catalog and Reads pages, and `ChatPanel.svelte`.
+  - `backend/routers/`: the unknown `agent_type` error in `run.py` and the existing-recording error in `chat.py`.
+
+
 ### v0.50.3 - 10th December 2026
 
 - Fixed `frontend/src/pages/Runner.svelte`: under 640px the answer header puts the label on its own row, with the badge, timing and buttons on one row below it, instead of squeezing them onto three lines.
