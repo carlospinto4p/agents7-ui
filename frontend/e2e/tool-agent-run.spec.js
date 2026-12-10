@@ -202,3 +202,48 @@ test('an exhausted loop shows the error and the calls it did make', async ({
   await expect(trajectory.locator('.tool-step')).toHaveCount(1)
   await expect(trajectory).toContainText('find_product')
 })
+
+test.describe('at phone width', () => {
+  test.use({ viewport: { width: 390, height: 844 }, isMobile: true })
+
+  test('the answer header wraps below the label, each item on one line', async ({
+    page,
+  }) => {
+    await stubRun(page, {
+      ...RUN_RESULT,
+      metrics: { ...RUN_RESULT.metrics, cost_cents: 0.42 },
+    })
+    await openRunner(page)
+
+    await page.locator('textarea').fill('Any blue mugs?')
+    await page.getByRole('button', { name: 'Run', exact: true }).click()
+
+    const header = page.locator('.output-card-header')
+    const label = await header.locator('.output-label').boundingBox()
+    const badge = header.locator('.status-badge')
+    const meta = header.locator('.token-count')
+    await expect(badge).toBeVisible()
+
+    // The badge and the timing sit on a row of their own under
+    // "ANSWER" instead of being squeezed beside it.
+    const badgeBox = await badge.boundingBox()
+    expect(badgeBox.y).toBeGreaterThanOrEqual(label.y + label.height)
+
+    // Neither the badge nor the timing breaks over several lines.
+    const lines = el =>
+      el.evaluate(node => {
+        const range = document.createRange()
+        range.selectNodeContents(node)
+        return new Set([...range.getClientRects()].map(r => Math.round(r.top))).size
+      })
+    expect(await lines(badge)).toBe(1)
+    expect(await lines(meta)).toBe(1)
+
+    // Keeping them on one line does not push them out of the card.
+    const card = await header.boundingBox()
+    for (const item of [badge, meta]) {
+      const box = await item.boundingBox()
+      expect(box.x + box.width).toBeLessThanOrEqual(card.x + card.width)
+    }
+  })
+})

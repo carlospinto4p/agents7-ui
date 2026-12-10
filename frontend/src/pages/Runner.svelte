@@ -1043,6 +1043,14 @@
   }
   .token-count { margin-left: auto; font-size: 1.0625rem; color: var(--text-muted); }
 
+  /* On a phone the label takes its own row, and the badge, timing and
+     buttons wrap below it rather than squeezing beside it. */
+  @media (max-width: 640px) {
+    .output-card-header { flex-wrap: wrap; }
+    .output-label { flex-basis: 100%; }
+    .status-badge, .token-count { white-space: nowrap; }
+  }
+
   .card-actions { display: flex; gap: 0.4rem; margin-left: auto; }
   .tool-btn {
     background: none;

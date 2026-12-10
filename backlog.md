@@ -16,9 +16,6 @@
   and sharing text from other apps into the Runner. Needs the backend
   reachable from the phone with a login first, since the UI has none
   today (`API_KEY` exists but the frontend does not send it). (LOW, L)
-- [ ] On the Runner page at phone width, the answer header squeezes the
-  "pass" badge and the timing onto three lines next to "ANSWER". Let
-  the header wrap below the label under 640px. (LOW, S)
 
 ### 2026.11.07 (found taking the README screenshots)
 

@@ -2,6 +2,12 @@
 ## Changelog - agents7 UI
 
 
+### v0.50.3 - 10th December 2026
+
+- Fixed `frontend/src/pages/Runner.svelte`: under 640px the answer header puts the label on its own row, with the badge, timing and buttons on one row below it, instead of squeezing them onto three lines.
+- Added `frontend/e2e/tool-agent-run.spec.js`: a phone-width test of that header.
+
+
 ### v0.50.2 - 25th November 2026
 
 - Rotated changelog: archived 3 entries to `changelog/2026.md`.
