@@ -43,8 +43,10 @@ rationale lives in the docs or ADRs it cites.
 - **Provider-agnostic by default.** A feature landing for one of
   Ollama / Anthropic / OpenAI-compat either works across all three or
   states explicitly why it is scoped to one.
-- **The backend is never host-exposed in Compose** — it is reachable
-  only from nginx inside the Docker network (v0.7.3).
+- **The backend is published on host port 5191 in Compose** (v0.20.8,
+  replacing v0.7.3's nginx-only rule), for Swagger and for the Android
+  app (`agents7-kotlin`), which calls it directly. The web frontend still
+  reaches it same-origin through nginx.
 - **Host ports stay registry-claimed** — 5185 for the Compose frontend,
   5186 for the Vite dev server. Never a framework default.
 - **`logs/warnings/` and `logs/errors/` hold first-party backend

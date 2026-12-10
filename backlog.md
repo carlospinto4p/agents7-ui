@@ -7,15 +7,15 @@
   `http://<computer's address>:5185` from the phone (README, "Use it
   on a phone"), add it to the home screen, and go through Catalog,
   Runner, Chatter and Eval. (MEDIUM, S)
-- [ ] **A native Android app (Kotlin) for agents7, for a later stage.**
-  The owner chose the web UI on phones first (23rd November 2026) and
-  wants this kept for later. It would call the same FastAPI backend,
-  built like vademo (Compose, Material 3, Hilt, `HttpURLConnection`).
-  Worth it for what a browser does badly: a notification when a long
-  eval or batch run finishes, reading recorded conversations offline,
-  and sharing text from other apps into the Runner. Needs the backend
-  reachable from the phone with a login first, since the UI has none
-  today (`API_KEY` exists but the frontend does not send it). (LOW, L)
+- [ ] **Host the backend on AWS so the phone reaches it away from
+  home.** The owner chose AWS on 10th December 2026. The Android app
+  (its own repository, `carlospinto4p/agents7-kotlin`, which tracks its
+  screens in its own backlog) calls this backend over HTTP at an address
+  set in the app, and today only reaches it on the home Wi-Fi at port
+  5191. The images exist (`Dockerfile.backend`, `docker-compose.yml`).
+  Still to decide: the AWS service, how the catalog folder and the model
+  provider keys get there, https, and setting `API_KEY`, which the app
+  learns to send in its own backlog. (MEDIUM, L)
 
 ### 2026.11.07 (found taking the README screenshots)
 
