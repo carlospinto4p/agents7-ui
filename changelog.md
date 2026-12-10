@@ -2,6 +2,11 @@
 ## Changelog - agents7 UI
 
 
+### v0.50.6 - 11th December 2026
+
+- Updated `frontend/src/pages/Runner.svelte`: only the inputs keep the 700px width limit. The agent description, the output card and the steps list fill the page column, so on a wide window the description no longer wraps at 700px.
+- Added `frontend/e2e/runner-width.spec.js`: 2 tests at a 1920px window.
+
 ### v0.50.5 - 11th December 2026
 
 - Fixed `frontend/src/App.svelte`: a failed `/api/info` (an error response or a network error) is logged with `console.warn` instead of being swallowed, so the console says why the sidebar shows no version.

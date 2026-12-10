@@ -916,9 +916,11 @@
   }
 
   /* Setup form */
-  .setup { display: flex; flex-direction: column; gap: 1rem; max-width: 700px; }
+  .setup { display: flex; flex-direction: column; gap: 1rem; }
 
-  .field { display: flex; flex-direction: column; gap: 0.35rem; }
+  /* Only the inputs are capped: the description, output and steps
+     fill the column (owner's choice, 11th December 2026). */
+  .field { display: flex; flex-direction: column; gap: 0.35rem; max-width: 700px; }
   .label {
     font-size: 1.0625rem;
     font-weight: 700;
@@ -1023,7 +1025,6 @@
     border: 1px solid var(--border);
     border-radius: 8px;
     overflow: hidden;
-    max-width: 700px;
   }
   .output-card-header {
     display: flex;
@@ -1355,7 +1356,6 @@
     display: flex;
     flex-direction: column;
     gap: 0.6rem;
-    max-width: 700px;
   }
   .steps-label {
     font-size: 1.0625rem;
