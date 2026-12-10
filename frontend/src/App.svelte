@@ -64,14 +64,17 @@
 
   $effect(() => {
     fetch('/api/info')
-      .then(r => (r.ok ? r.json() : null))
-      .then(data => {
-        if (data) {
-          appName = data.name ?? ''
-          appVersion = data.version ?? ''
-        }
+      .then(r => {
+        if (!r.ok) throw new Error(`HTTP ${r.status}`)
+        return r.json()
       })
-      .catch(() => {})
+      .then(data => {
+        appName = data.name ?? ''
+        appVersion = data.version ?? ''
+      })
+      .catch(err => {
+        console.warn('Could not load /api/info:', err)
+      })
   })
 </script>
 

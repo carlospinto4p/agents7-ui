@@ -17,15 +17,6 @@
   provider keys get there, https, and setting `API_KEY`, which the app
   learns to send in its own backlog. (MEDIUM, L)
 
-### 2026.10.25 (global Svelte rule changed)
-
-- [ ] Log a failed `/api/info` with `console.warn` in
-  `frontend/src/App.svelte` (the `$effect` around line 66). Today
-  `.catch(() => {})` hides a network error, and `r.ok ? r.json() : null`
-  hides an error response, so the sidebar shows no version with no
-  reason given. The global Svelte rule's *App name and version* section
-  now asks for the warning (changed 25th October 2026). (LOW, S)
-
 ### Layout — 4th October 2026
 
 - [ ] Decide whether the Runner page's form, output card and steps

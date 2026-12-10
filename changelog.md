@@ -2,6 +2,11 @@
 ## Changelog - agents7 UI
 
 
+### v0.50.5 - 11th December 2026
+
+- Fixed `frontend/src/App.svelte`: a failed `/api/info` (an error response or a network error) is logged with `console.warn` instead of being swallowed, so the console says why the sidebar shows no version.
+- Added `frontend/e2e/info-warning.spec.js`: 3 tests.
+
 ### v0.50.4 - 10th December 2026
 
 - Fixed `frontend/src/pages/Reads.svelte`: the read picker shows the agent name alone when a read has no version (a sample), instead of `david vunknown`.
