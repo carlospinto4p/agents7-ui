@@ -36,8 +36,6 @@
   - [ ] **[manual]** Approve the deploy after reading the template diff,
     then put `API_KEY` and `OPENAI_COMPAT_API_KEY` under `/agents7/ui/`
     (commands in `docs/aws.md`, step 2). Nothing is deployed yet.
-  - [ ] File an item in `agents7-kotlin`'s backlog: the new address,
-    sending `API_KEY`.
   - Not in the cloud: Ollama (so nicks_tagger, which runs on Ollama,
     needs another engine there), requests longer than Lambda's limit.
 
