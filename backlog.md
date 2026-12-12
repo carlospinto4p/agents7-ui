@@ -22,10 +22,11 @@
   carries galanto and nicks_tagger. Steps (MEDIUM, L):
   - [x] Framework v9.28.0: `from_yaml(path, **overrides)` replaces a
     chatter's memory, fact store and call log.
-  - [ ] Backend: chat sessions in DynamoDB when `CHAT_SESSIONS_TABLE`
-    is set, the chatter rebuilt each request; in memory otherwise.
-  - [ ] Backend: feedback and character facts in S3 when `DATA_BUCKET`
-    is set.
+  - [x] Backend v0.51.0: chat sessions in DynamoDB when
+    `CHAT_SESSIONS_TABLE` is set, the chatter rebuilt each request.
+  - [x] Backend v0.52.0: a writable copy of the catalog in `/tmp`, laid
+    over with the `DATA_BUCKET` bucket's files and put back after each
+    write (feedback, saved reads, facts); keys from `PARAMETER_PATH`.
   - [ ] `Dockerfile.lambda`: Lambda Web Adapter, both agents, keys read
     from Parameter Store at start.
   - [ ] `infra/`: CDK app with efaws; `cdk diff --method=template`

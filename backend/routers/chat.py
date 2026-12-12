@@ -23,6 +23,7 @@ from agents7.eval.chat_review import (
 )
 from agents7.exceptions import Agents7Exception
 from agents7.models.base import LLMMetrics
+from cloud_setup import upload_changed
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import StreamingResponse
 from sessions import make_store
@@ -766,6 +767,7 @@ async def remember_turn(session_id: str) -> dict:
     chatter = _require_session(session_id)
     _require_can_remember(chatter)
 
+    started = time.time()
     try:
         written = await chatter.remember_async()
     except Exception as exc:
@@ -777,6 +779,7 @@ async def remember_turn(session_id: str) -> dict:
             status_code=500, detail="Internal chat error"
         ) from exc
 
+    upload_changed(CATALOG_PATH, started)
     return {"facts": [fact.text for fact in written]}
 
 
@@ -995,8 +998,10 @@ async def save_as_read(session_id: str, request: Request) -> dict:
             ),
         )
 
+    started = time.time()
     try:
         save_recording(transcript.to_recording(conversation_id), target)
+        upload_changed(CATALOG_PATH, started)
     except OSError as exc:
         logger.exception("Could not save read for session %s", session_id)
         raise HTTPException(

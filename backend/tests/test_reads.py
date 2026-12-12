@@ -10,13 +10,7 @@ its recordings, and saving merges rather than replacing.
 import json
 
 import pytest
-import routers.reads as reads_mod
 from agents7.eval.chat_feedback import load_feedback
-from agents7.eval.chat_review import (
-    Recording,
-    TurnRecord,
-    save_recording,
-)
 from fastapi import HTTPException
 from routers.reads import (
     FeedbackIn,
@@ -26,49 +20,8 @@ from routers.reads import (
     save_read_feedback,
 )
 
-
-def metrics() -> dict:
-    return {
-        "tokens": 10,
-        "prompt_tokens": 100,
-        "cached_prompt_tokens": 90,
-        "total_duration": 1.0,
-        "cost_cents": 0.01,
-        "cached": False,
-        "model": "openai_compat::demo-1",
-        "retries": 0,
-        "retry_duration": 0.0,
-    }
-
-
-@pytest.fixture
-def catalog(tmp_path, monkeypatch):
-    """A catalog with one agent holding one read of two conversations."""
-    folder = tmp_path / "demo_agent" / "docs" / "reads" / "2026-09-20"
-    folder.mkdir(parents=True)
-    for name, opener in (("warm", "buenas"), ("cold", "hola")):
-        save_recording(
-            Recording(
-                conversation_id=name,
-                agent="demo",
-                agent_version="1.2.3",
-                recorded="2026-09-20T10:00:00+00:00",
-                context={"nick": "Marta_87"},
-                facts=("Le gusta llegar el último.",),
-                turns=(
-                    TurnRecord(0, None, opener, metrics()),
-                    TurnRecord(1, "ya", "vale", metrics()),
-                ),
-            ),
-            folder / f"{name}.json",
-        )
-    monkeypatch.setattr(reads_mod, "CATALOG_PATH", tmp_path)
-    return tmp_path, folder
-
-
-@pytest.fixture
-def read_path() -> str:
-    return "demo_agent/docs/reads/2026-09-20"
+# The `catalog` and `read_path` fixtures live in `conftest.py`, since
+# `test_cloud_setup.py` saves feedback into the same read.
 
 
 # ── Discovery ──────────────────────────────────────────────────────

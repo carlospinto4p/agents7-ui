@@ -2,6 +2,22 @@
 ## Changelog - agents7 UI
 
 
+### v0.52.0 - 12th December 2026
+
+- Added `backend/cloud_setup.py`, run on import before the routers:
+  - `load_parameters()`: with `PARAMETER_PATH` set, Parameter Store values
+    become environment variables named by their last segment.
+  - `prepare_catalog()`: with `DATA_BUCKET` set, the catalog is copied to
+    `/tmp/catalog` and the bucket's `catalog/` objects are laid over it.
+  - `upload_changed()`: puts back the catalog files a route just wrote,
+    leaving SQLite stores on the worker.
+- Updated the routes that write into the catalog to call `upload_changed()`:
+  - `backend/routers/reads.py`: saving feedback.
+  - `backend/routers/chat.py`: saving a read, remembering facts.
+- Updated `backend/main.py`: imports `cloud_setup` before the routers.
+- Updated `.env.example`: `DATA_BUCKET`, `PARAMETER_PATH`.
+- Added `backend/tests/test_cloud_setup.py`: 9 tests.
+
 ### v0.51.0 - 12th December 2026
 
 - Added `backend/sessions.py`: where chat sessions live between requests.

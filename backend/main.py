@@ -7,6 +7,11 @@ from contextlib import asynccontextmanager
 from importlib import metadata
 from pathlib import Path
 
+# Before the routers, and after `env_setup` (which it imports itself):
+# on Lambda it loads the keys and points `CATALOG_PATH` at a writable
+# copy, which the routers read on import.
+import cloud_setup  # noqa: F401
+
 # Must precede every import below: reads the repository's `.env` into the
 # environment, and `logging_setup` / `routers.engine` /
 # `routers.catalog` all read variables at import time.
