@@ -65,12 +65,14 @@ command runs in `infra/`.
 
 4. Build the image and push it, tagged with the backend's version
    (`version` in `backend/pyproject.toml`). Tags cannot be overwritten,
-   so each push needs a new version.
+   so each push needs a new version. Each agent is given as a tag or a
+   commit that is already pushed; galanto has no tag after v0.6.6, so
+   it is built from a commit of its `main`.
 
    ```bash
    GALANTO_REPO=<agent-galanto checkout> \
    NICKS_TAGGER_REPO=<agent-nicks_tagger checkout> \
-       scripts/build_lambda_image.sh <galanto tag> <nicks_tagger tag>
+       scripts/build_lambda_image.sh <galanto tag or commit> <nicks_tagger tag or commit>
    aws ecr get-login-password --region eu-west-2 | docker login \
        --username AWS --password-stdin \
        <account>.dkr.ecr.eu-west-2.amazonaws.com

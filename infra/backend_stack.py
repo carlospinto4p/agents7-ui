@@ -134,7 +134,8 @@ class BackendStack(Stack):
         )
         # No `kms:Decrypt` grant: SecureStrings under the account's
         # default `aws/ssm` key are decrypted through SSM's own use of
-        # that key. Written from recall, unchecked; a parameter under a
+        # that key. Checked on the first deploy, 12th December 2026: the
+        # function read `API_KEY` with this policy. A parameter under a
         # customer-managed key would need the grant.
 
         log_group = logs.LogGroup(

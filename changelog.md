@@ -2,6 +2,14 @@
 ## Changelog - agents7 UI
 
 
+### v0.54.2 - 12th December 2026
+
+- Deployed the backend to AWS, image 0.54.1:
+  - `infra/backend_stack.py`: the note on the missing `kms:Decrypt`
+    grant now says the first deploy checked it.
+  - `docs/aws.md` and `scripts/build_lambda_image.sh`: an agent can be
+    given as a pushed commit, since galanto has no tag after v0.6.6.
+
 ### v0.54.1 - 12th December 2026
 
 - Updated `.claude/rules/committing.md`: removed "Merge Into `main`

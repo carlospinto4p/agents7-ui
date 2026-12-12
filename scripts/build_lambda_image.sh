@@ -2,14 +2,14 @@
 # Build the backend's Lambda image (`Dockerfile.lambda`).
 #
 # The two agents come from their own private repositories, at a release
-# tag: each tag is exported with `git archive` from a local checkout and
-# handed to the build as a named context, so the image holds exactly
-# that release and no git history or credentials.
+# tag or a pushed commit: each one is exported with `git archive` from a
+# local checkout and handed to the build as a named context, so the
+# image holds exactly that version and no git history or credentials.
 #
 # Usage:
 #   GALANTO_REPO=<agent-galanto checkout> \
 #   NICKS_TAGGER_REPO=<agent-nicks_tagger checkout> \
-#       scripts/build_lambda_image.sh <galanto tag> <nicks_tagger tag> [image]
+#       scripts/build_lambda_image.sh <galanto ref> <nicks_tagger ref> [image]
 #
 # The image defaults to `agents7-ui-backend:latest`. Lambda wants a
 # single-platform image with no attestation manifests, hence the three
