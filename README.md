@@ -93,6 +93,12 @@ bar.
 The UI has no login, so anyone who can reach the port can run agents.
 Keep it on a network you trust, or reach it over a VPN like Tailscale.
 
+## Run the backend on AWS
+
+The backend can also run as an AWS Lambda, for an app that calls it
+away from home. The CDK app is in `infra/`; the steps are in
+[docs/aws.md](docs/aws.md).
+
 ## Configuration
 
 [`.env.example`](.env.example) lists every variable: `OLLAMA_HOST`,

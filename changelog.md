@@ -2,6 +2,23 @@
 ## Changelog - agents7 UI
 
 
+### v0.54.0 - 12th December 2026
+
+- Added `infra/`, a CDK app with efaws, for eu-west-2:
+  - `image_repository_stack.py`: the `agents7-ui-backend` ECR repository,
+    with Lambda allowed to pull from it.
+  - `backend_stack.py`: the Lambda and its streaming URL, its role and log
+    group, the `agents7-ui-chat-sessions` table and the `agents7-ui-data`
+    bucket.
+  - `tests/test_stacks.py`: 10 tests on the synthesized templates.
+  - `uv.lock` holds `aws-cdk-lib` at 2.273.0, the newest the installed
+    `cdk` command reads.
+- Added `docs/aws.md`: what runs where, and the deploy steps.
+- Updated `README.md`: a section pointing to it.
+- Updated `CLAUDE.md`: the CDK app's install and test commands.
+- Updated `.env.example`: `PARAMETER_PATH` example matches the stack.
+- Updated `.gitignore`: `infra/cdk.out/`.
+
 ### v0.53.0 - 12th December 2026
 
 - Added `Dockerfile.lambda`: the backend as an AWS Lambda image.

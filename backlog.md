@@ -31,8 +31,11 @@
     `scripts/build_lambda_image.sh`. Checked locally on a read-only
     disk; the adapter itself only runs on Lambda, so the first real
     test of it is the deploy.
-  - [ ] `infra/`: CDK app with efaws; `cdk diff --method=template`
-    shown to the owner before `cdk deploy`.
+  - [x] Backend v0.54.0: `infra/` CDK app, two stacks, steps in
+    `docs/aws.md`. Template diff taken 12th December 2026.
+  - [ ] **[manual]** Approve the deploy after reading the template diff,
+    then put `API_KEY` and `OPENAI_COMPAT_API_KEY` under `/agents7/ui/`
+    (commands in `docs/aws.md`, step 2). Nothing is deployed yet.
   - [ ] File an item in `agents7-kotlin`'s backlog: the new address,
     sending `API_KEY`.
   - Not in the cloud: Ollama (so nicks_tagger, which runs on Ollama,
