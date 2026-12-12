@@ -33,15 +33,13 @@
     test of it is the deploy.
   - [x] Backend v0.54.0: `infra/` CDK app, two stacks, steps in
     `docs/aws.md`. Template diff taken 12th December 2026.
-  - [ ] **[manual]** Check the deployed backend with the key. Deployed
-    12th December 2026, image 0.54.1 (galanto at commit `2439daa`,
-    nicks_tagger v1.3.82), at
+  - [ ] **[manual]** Chat with galanto from the phone on the deployed
+    backend, once the app sends the key (agents7-kotlin backlog, "Send
+    the backend's API key"). Deployed 12th December 2026, image 0.54.1
+    (galanto at commit `2439daa`, nicks_tagger v1.3.82), at
     `https://xavu6yvd5l56zxmgles3snciji0tczfa.lambda-url.eu-west-2.on.aws/`.
-    `api/health` answers and `api/catalog` refuses a request without
-    the key. Run `curl -H "Authorization: Bearer <API_KEY>"
-    <url>api/catalog` and see galanto listed, then chat with galanto
-    from the phone once the app sends the key (agents7-kotlin backlog,
-    "Send the backend's API key").
+    The owner checked `api/catalog` with the key the same day: it lists
+    galanto and NicksTagger.
   - Not in the cloud: Ollama (so nicks_tagger, which runs on Ollama,
     needs another engine there), requests longer than Lambda's limit.
 
