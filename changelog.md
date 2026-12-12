@@ -2,6 +2,19 @@
 ## Changelog - agents7 UI
 
 
+### v0.54.3 - 12th December 2026
+
+- Fixed `.claude/rules/committing.md`, which named files this repo does
+  not have:
+  - the test step runs the backend, infra and frontend commands from
+    `CLAUDE.md`, not `tests/unit`;
+  - the lock step names `backend/uv.lock` and no longer points at a
+    missing `check_lock_version.py` script;
+  - two git habits no longer explain themselves by a hook outside this
+    repository.
+- Fixed `.claude/rules/versioning.md`: the version is in
+  `backend/pyproject.toml`.
+
 ### v0.54.2 - 12th December 2026
 
 - Deployed the backend to AWS, image 0.54.1:

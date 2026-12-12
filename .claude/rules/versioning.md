@@ -30,7 +30,7 @@ After making significant changes, proactively update the version and changelog a
 - Removing features or changing default behavior
 
 **Files to update:**
-1. `pyproject.toml` - Update the `version` field
+1. `backend/pyproject.toml` - Update the `version` field
 2. `changelog.md` - Add entry at the top following the format below
 
 **Changelog format — keep it concise:**

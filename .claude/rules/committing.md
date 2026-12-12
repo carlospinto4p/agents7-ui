@@ -1,7 +1,7 @@
 ---
 name: committing
 description: Git commit conventions, pull-first step, lock-file handling, and post-change workflow
-version: 1.8
+version: 1.9
 ---
 
 # Committing Guidelines
@@ -38,7 +38,10 @@ uncommitted edits into its unrelated commit.
 
 **MANDATORY after every prompt that results in code changes:**
 
-1. **Run tests**: `uv run pytest tests/unit -v`, all passing.
+1. **Run tests**, all passing: `uv run --project backend pytest
+   backend/tests/ -v`; `uv run --project infra pytest infra/tests/ -v`
+   when `infra/` changed; `corepack pnpm --dir frontend run build` and
+   `corepack pnpm --dir frontend run test:e2e` when `frontend/` changed.
 2. **Update tests** the change requires, before committing.
 3. **Update version and changelog** per `versioning.md` —
    config/tooling changes count too (see below).
@@ -48,18 +51,16 @@ uncommitted edits into its unrelated commit.
    public READMEs were too long).
 5. **Update CLAUDE.md** when rules change or new important patterns
    emerge.
-6. **Sync the lock file**: every version bump updates `uv.lock`'s own
-   `version` line in the same commit; where the repo has the
-   `check-lock-version` pre-commit hook, it refuses the commit
-   otherwise. On a **code-related** bump (source or dependency
-   changes) run `uv sync --all-extras`. On a non-code bump (`.claude/`
-   config, docs, changelog-only, cross-project rule syncs) run
-   `uv run --no-sync python .pre-commit-scripts/check_lock_version.py
-   --fix`, which edits only that line, rather than `uv lock`. **If
-   `uv.lock` changed by any route, commit it** — never leave it dirty. Dev dependencies are PEP 735 groups, not extras: a
-   bare `uv sync` restores everything, editable install included.
+6. **Sync the lock file**: every version bump of `backend/pyproject.toml`
+   updates the `agents7-ui-backend` `version` line in `backend/uv.lock`
+   in the same commit. On a **code-related** bump (source or dependency
+   changes) run `uv sync --project backend`. On a non-code bump
+   (`.claude/` config, docs, changelog-only, cross-project rule syncs)
+   edit only that line, rather than running `uv lock`. **If
+   `backend/uv.lock` changed by any route, commit it**; never leave it
+   dirty.
 7. **Commit** with a message in the format below, **always including
-   `uv.lock`** when it changed.
+   `backend/uv.lock`** when it changed.
 8. **Push** with `git push`.
 
 **Config/tooling changes** (anything under `.claude/` and `CLAUDE.md`)
@@ -70,10 +71,11 @@ migration touching N repos gets a bump and entry in each.
 **Pure tracking changes** (`backlog.md` checkboxes only): commit and
 push, no tests, no version bump.
 
-**Lock-file-only changes** (`uv.lock` is the entire diff): commit and
+**Lock-file-only changes** (a `uv.lock` is the entire diff): commit and
 push as a `chore:`, **no version bump and no changelog entry**. The
 diff is almost always the lock's own `version` catching up to an
-already-released `pyproject.toml`; a bump would recreate the drift.
+already-released `backend/pyproject.toml`; a bump would recreate the
+drift.
 The exception is a **broken or substantively changed** lock (a
 dependency added, removed or upgraded, or a bad resolution repaired),
 which takes a patch bump and entry like any code change. The test:
@@ -83,10 +85,10 @@ project>"` version line?
 ## When to Skip Tests
 
 The default is to run them. **Skip only when the staged diff is
-exclusively** markdown/docs (`*.md`), a `pyproject.toml` version bump,
-`uv.lock`, `.claude/` config files, or `CLAUDE.md`.
+exclusively** markdown/docs (`*.md`), a `backend/pyproject.toml` version
+bump, a `uv.lock`, `.claude/` config files, or `CLAUDE.md`.
 
-If **any** `.py` file is in the diff (including under `tests/`), or
+If **any** `.py` file or anything under `frontend/` is in the diff, or
 the diff mixes a skippable file with anything else, run tests. When
 in doubt, run them — but not a long suite for a one-line markdown
 edit. Check `git status --porcelain` before deciding: the signal is
@@ -115,12 +117,10 @@ change), `docs`, `test`, `chore` (maintenance, dependency updates).
 - Reference issues when applicable.
 - **One command per Bash call** — never chain git commands with `&&`,
   `;`, heredocs, or subshells.
-- **Never put a git command in a parallel tool batch.** A
-  `PreToolUse` hook that rejects one call cancels every other call in
-  the same batch, silently discarding the reads and edits bundled with
-  it. Send each git operation alone and wait for its result.
+- **Never put a git command in a parallel tool batch.** Send each git
+  operation alone and wait for its result.
 - **Use repeated `-m` flags for commit bodies**, not heredocs or
-  `$(cat <<EOF …)`, which trip the chained-command hook.
+  `$(cat <<EOF …)`.
 
 ## When to Add a Body
 
