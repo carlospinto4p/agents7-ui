@@ -27,8 +27,10 @@
   - [x] Backend v0.52.0: a writable copy of the catalog in `/tmp`, laid
     over with the `DATA_BUCKET` bucket's files and put back after each
     write (feedback, saved reads, facts); keys from `PARAMETER_PATH`.
-  - [ ] `Dockerfile.lambda`: Lambda Web Adapter, both agents, keys read
-    from Parameter Store at start.
+  - [x] Backend v0.53.0: `Dockerfile.lambda` and
+    `scripts/build_lambda_image.sh`. Checked locally on a read-only
+    disk; the adapter itself only runs on Lambda, so the first real
+    test of it is the deploy.
   - [ ] `infra/`: CDK app with efaws; `cdk diff --method=template`
     shown to the owner before `cdk deploy`.
   - [ ] File an item in `agents7-kotlin`'s backlog: the new address,

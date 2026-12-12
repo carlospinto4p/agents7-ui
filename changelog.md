@@ -2,6 +2,16 @@
 ## Changelog - agents7 UI
 
 
+### v0.53.0 - 12th December 2026
+
+- Added `Dockerfile.lambda`: the backend as an AWS Lambda image.
+  - Runs uvicorn behind the Lambda Web Adapter 1.0.0, response streaming on.
+  - Holds galanto and nicks_tagger on the import path, not installed, so
+    each is listed once.
+  - Writes its log files to /tmp; CloudWatch keeps the console output.
+- Added `scripts/build_lambda_image.sh`: exports each agent's release tag
+  with `git archive` and builds a single-platform amd64 image.
+
 ### v0.52.0 - 12th December 2026
 
 - Added `backend/cloud_setup.py`, run on import before the routers:
