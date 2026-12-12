@@ -8,14 +8,32 @@
   on a phone"), add it to the home screen, and go through Catalog,
   Runner, Chatter and Eval. (MEDIUM, S)
 - [ ] **Host the backend on AWS so the phone reaches it away from
-  home.** The owner chose AWS on 10th December 2026. The Android app
-  (its own repository, `carlospinto4p/agents7-kotlin`, which tracks its
-  screens in its own backlog) calls this backend over HTTP at an address
-  set in the app, and today only reaches it on the home Wi-Fi at port
-  5191. The images exist (`Dockerfile.backend`, `docker-compose.yml`).
-  Still to decide: the AWS service, how the catalog folder and the model
-  provider keys get there, https, and setting `API_KEY`, which the app
-  learns to send in its own backlog. (MEDIUM, L)
+  home.** The owner chose AWS on 10th December 2026 and the shape on
+  12th December 2026 (roadmap step 3): one Lambda run from a container
+  image, reached at its free HTTPS function URL with response streaming,
+  started on demand. Fargate, App Runner (closed to new customers since
+  30th April 2026) and AWS Batch were weighed and set aside. Approved
+  resources, eu-west-2, names prefixed `agents7-ui-`: an ECR repository
+  and the Lambda (`agents7-ui-backend`), a DynamoDB table for chat
+  sessions (`agents7-ui-chat-sessions`), an S3 bucket for the Reads
+  page's `feedback.yml` edits and galanto's character facts
+  (`agents7-ui-data`), its role and log group. Keys are SecureString
+  parameters under `/agents7/ui/`, put there by the owner. The image
+  carries galanto and nicks_tagger. Steps (MEDIUM, L):
+  - [x] Framework v9.28.0: `from_yaml(path, **overrides)` replaces a
+    chatter's memory, fact store and call log.
+  - [ ] Backend: chat sessions in DynamoDB when `CHAT_SESSIONS_TABLE`
+    is set, the chatter rebuilt each request; in memory otherwise.
+  - [ ] Backend: feedback and character facts in S3 when `DATA_BUCKET`
+    is set.
+  - [ ] `Dockerfile.lambda`: Lambda Web Adapter, both agents, keys read
+    from Parameter Store at start.
+  - [ ] `infra/`: CDK app with efaws; `cdk diff --method=template`
+    shown to the owner before `cdk deploy`.
+  - [ ] File an item in `agents7-kotlin`'s backlog: the new address,
+    sending `API_KEY`.
+  - Not in the cloud: Ollama (so nicks_tagger, which runs on Ollama,
+    needs another engine there), requests longer than Lambda's limit.
 
 ### Layout — 4th October 2026
 

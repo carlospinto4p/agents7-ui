@@ -1,6 +1,5 @@
 """Stateful chat sessions for Chatter-family agents."""
 
-import asyncio
 import json
 import logging
 import os
@@ -26,6 +25,7 @@ from agents7.exceptions import Agents7Exception
 from agents7.models.base import LLMMetrics
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import StreamingResponse
+from sessions import make_store
 
 from routers.catalog import CATALOG_PATH, find_config_file
 from routers.utils import CHATTER_TYPE_MAP, _load_config
@@ -428,6 +428,31 @@ class _Transcript:
             )
         )
 
+    def to_dict(self) -> dict:
+        """The transcript as JSON-ready data, for a stored session."""
+        return {
+            "agent": self.agent,
+            "agent_version": self.agent_version,
+            "config_file": str(self.config_file),
+            "context": dict(self.context),
+            "facts": list(self.facts),
+            "recorded": self.recorded,
+            "turns": [turn.to_dict() for turn in self.turns],
+        }
+
+    @classmethod
+    def from_dict(cls, raw: dict) -> "_Transcript":
+        """Rebuild a transcript stored with `to_dict`."""
+        return cls(
+            agent=raw["agent"],
+            agent_version=raw["agent_version"],
+            config_file=Path(raw["config_file"]),
+            context=dict(raw.get("context") or {}),
+            facts=tuple(raw.get("facts") or ()),
+            recorded=raw.get("recorded", ""),
+            turns=[TurnRecord.from_dict(t) for t in raw.get("turns") or ()],
+        )
+
     def to_recording(self, conversation_id: str) -> Recording:
         """Build the recording this session amounts to.
 
@@ -445,76 +470,52 @@ class _Transcript:
         )
 
 
-class _SessionStore:
-    _SESSION_TTL = 3600
-    _MAX_STARTS = 20
-    _RATE_WINDOW = 60
-    _CLEANUP_INTERVAL = 300
+def _build_chatter(spec: dict, overrides: dict) -> object:
+    """Build a session's chatter from what it was started with.
 
-    def __init__(self) -> None:
-        self._sessions: dict[str, object] = {}
-        self._transcripts: dict[str, _Transcript] = {}
-        self._session_times: dict[str, float] = {}
-        self._start_counts: dict[str, tuple[int, float]] = {}
+    Called once when a session starts and, on a backend that keeps
+    sessions in DynamoDB, again on every request after that.
 
-    def check_start_rate(self, client_ip: str) -> None:
-        now = time.monotonic()
-        count, window_start = self._start_counts.get(client_ip, (0, now))
-        if now - window_start > self._RATE_WINDOW:
-            count, window_start = 0, now
-        count += 1
-        self._start_counts[client_ip] = (count, window_start)
-        if count > self._MAX_STARTS:
-            raise HTTPException(
-                status_code=429, detail="Too many session requests"
-            )
-
-    def evict_expired(self) -> None:
-        now = time.monotonic()
-        expired = [
-            sid
-            for sid, t in self._session_times.items()
-            if now - t > self._SESSION_TTL
-        ]
-        for sid in expired:
-            self._sessions.pop(sid, None)
-            self._transcripts.pop(sid, None)
-            self._session_times.pop(sid, None)
-
-    async def run_periodic_cleanup(self) -> None:
-        """Evict expired sessions on a fixed interval until cancelled.
-
-        Complements the on-demand eviction in ``start_chat`` so idle
-        sessions are reclaimed even when no new chats are started.
-        """
-        while True:
-            await asyncio.sleep(self._CLEANUP_INTERVAL)
-            self.evict_expired()
-
-    def create(
-        self, chatter: object, transcript: _Transcript | None = None
-    ) -> str:
-        session_id = str(uuid.uuid4())
-        self._sessions[session_id] = chatter
-        if transcript is not None:
-            self._transcripts[session_id] = transcript
-        self._session_times[session_id] = time.monotonic()
-        return session_id
-
-    def get(self, session_id: str) -> object | None:
-        return self._sessions.get(session_id)
-
-    def transcript(self, session_id: str) -> _Transcript | None:
-        """What this session has said so far, or None if untracked."""
-        return self._transcripts.get(session_id)
-
-    def delete(self, session_id: str) -> None:
-        self._sessions.pop(session_id, None)
-        self._transcripts.pop(session_id, None)
-        self._session_times.pop(session_id, None)
+    :param spec: ``agent``, the catalog name; ``provider`` and
+        ``model``, an engine override or empty; ``context``, the
+        per-conversation values.
+    :param overrides: `from_yaml` overrides from the session store,
+        which give a rebuilt chatter its history.
+    :return: The chatter, with a guard collector attached.
+    :raises HTTPException: 404 if the agent is no longer in the
+        catalog, 422 if it is not a chatter.
+    :raises Agents7Exception: If the config cannot be built.
+    """
+    agent_name = spec["agent"]
+    config_file = find_config_file(agent_name)
+    if config_file is None:
+        raise HTTPException(
+            status_code=404, detail=f"Agent '{agent_name}' not found"
+        )
+    cfg, _ = _load_config(config_file)
+    agent_type = (cfg.get("agent_type") or "").lower()
+    class_path = CHATTER_TYPE_MAP.get(agent_type)
+    if not class_path:
+        raise HTTPException(
+            status_code=422,
+            detail=(
+                f"Agent '{agent_name}' has type '{agent_type}', "
+                f"not a chatter. Must be one of: {list(CHATTER_TYPE_MAP)}"
+            ),
+        )
+    ChatterClass = import_from_path(class_path)
+    chatter = ChatterClass.from_yaml(str(config_file), **overrides)
+    if spec.get("provider"):
+        _apply_engine_override(
+            chatter, cfg.get("engine") or {}, spec["provider"], spec["model"]
+        )
+    if spec.get("context"):
+        chatter.set_context(**spec["context"])
+    _attach_guard_collector(chatter)
+    return chatter
 
 
-_store = _SessionStore()
+_store = make_store(_build_chatter, _Transcript.from_dict)
 
 
 def _require_session(session_id: str) -> object:
@@ -619,38 +620,19 @@ async def start_chat(agent_name: str, request: Request) -> dict:
     client_ip = request.client.host if request.client else "unknown"
     _store.check_start_rate(client_ip)
     _store.evict_expired()
-    config_file = find_config_file(agent_name)
-    if config_file is None:
-        raise HTTPException(
-            status_code=404, detail=f"Agent '{agent_name}' not found"
-        )
-
-    cfg, _ = _load_config(config_file)
-    agent_type = (cfg.get("agent_type") or "").lower()
-    class_path = CHATTER_TYPE_MAP.get(agent_type)
-    if not class_path:
-        raise HTTPException(
-            status_code=422,
-            detail=(
-                f"Agent '{agent_name}' has type '{agent_type}', "
-                f"not a chatter. Must be one of: {list(CHATTER_TYPE_MAP)}"
-            ),
-        )
 
     body = await _optional_json(request)
     provider = str(body.get("provider") or "").strip()
     model = str(body.get("model") or "").strip()
-    context = _clean_context(body.get("context"))
-
-    ChatterClass = import_from_path(class_path)
+    spec = {
+        "agent": agent_name,
+        "provider": provider,
+        "model": model,
+        "context": _clean_context(body.get("context")),
+    }
+    session_id = str(uuid.uuid4())
     try:
-        chatter = ChatterClass.from_yaml(str(config_file))
-        if provider:
-            _apply_engine_override(
-                chatter, cfg.get("engine") or {}, provider, model
-            )
-        if context:
-            chatter.set_context(**context)
+        chatter = _build_chatter(spec, _store.history_overrides(session_id))
     except (Agents7Exception, ImportError, ValueError) as exc:
         logger.warning(
             "Could not start chat for %s with provider=%r model=%r: %s",
@@ -663,13 +645,14 @@ async def start_chat(agent_name: str, request: Request) -> dict:
             status_code=400, detail=f"Could not start chat: {exc}"
         ) from exc
 
-    _attach_guard_collector(chatter)
+    # `_build_chatter` found it, so it is there.
+    config_file = find_config_file(agent_name)
     # Captured here, at the session's start, because that is what the
     # conversation actually ran with: a `callable` context resolver
     # returns a fresh value on every read, and the fact store grows
     # if `remember` is called mid-session.
     transcript = _Transcript(
-        agent=str(cfg.get("name") or agent_name),
+        agent=str(chatter.name or agent_name),
         agent_version=_package_version(config_file),
         config_file=config_file,
         context=dict(getattr(chatter, "resolved_context", {}) or {}),
@@ -678,11 +661,11 @@ async def start_chat(agent_name: str, request: Request) -> dict:
         ),
         recorded=datetime.now(UTC).isoformat(timespec="seconds"),
     )
-    session_id = _store.create(chatter, transcript)
+    _store.create(chatter, transcript, spec=spec, session_id=session_id)
     engine = chatter.engine
     return {
         "session_id": session_id,
-        "agent": cfg.get("name"),
+        "agent": chatter.name,
         "provider": engine.provider,
         "model": engine.model_name,
         "can_open": bool(getattr(chatter, "can_open", False)),
@@ -825,6 +808,7 @@ def _record_turn(
     attempts = collector.attempts() if collector is not None else ()
     try:
         transcript.record(prompt, response, attempts, wall)
+        _store.save_transcript(session_id, transcript)
     except Exception:
         logger.exception("Could not record turn in session %s", session_id)
 

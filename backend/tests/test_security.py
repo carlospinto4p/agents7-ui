@@ -1,5 +1,7 @@
-import pytest
 from pathlib import Path
+
+import pytest
+from routers.run import _resolve_agent_path
 
 # ── _parse_cors_origins Tests ──────────────────────────────────────────────
 
@@ -13,7 +15,7 @@ def _import_parse():
     )
     mod = importlib.util.module_from_spec(spec)
     # Avoid executing FastAPI app startup; patch heavy imports
-    import unittest.mock as mock
+    from unittest import mock
 
     with mock.patch.dict(
         "sys.modules",
@@ -81,8 +83,6 @@ def test_parse_cors_origins_rejects_ftp_scheme():
 
 
 # ── _resolve_agent_path Tests ──────────────────────────────────────────────
-
-from routers.run import _resolve_agent_path  # noqa: E402
 
 
 def test_resolve_agent_path_within_root(tmp_path):
@@ -230,6 +230,7 @@ def test_pipeline_step_details_malformed_step_is_resilient(tmp_path):
 
 def test_eval_log_does_not_expose_input_values(monkeypatch):
     import logging
+
     from routers import eval as eval_router
 
     captured = []
@@ -266,7 +267,8 @@ def test_eval_log_does_not_expose_input_values(monkeypatch):
 
 def test_engine_error_response_is_generic():
     import asyncio
-    import unittest.mock as mock
+    from unittest import mock
+
     from routers import engine
 
     async def _run():
@@ -313,7 +315,7 @@ def test_engine_start_refuses_remote_host(monkeypatch):
 
 def test_engine_start_noop_when_already_up(monkeypatch):
     import asyncio
-    import unittest.mock as mock
+    from unittest import mock
 
     from routers import engine
 
@@ -330,7 +332,7 @@ def test_engine_start_noop_when_already_up(monkeypatch):
 
 def test_engine_start_spawns_and_reports_started(monkeypatch):
     import asyncio
-    import unittest.mock as mock
+    from unittest import mock
 
     from routers import engine
 
@@ -355,7 +357,7 @@ def test_engine_start_spawns_and_reports_started(monkeypatch):
 
 def test_engine_load_fires_background_keep_alive_indefinite(monkeypatch):
     import asyncio
-    import unittest.mock as mock
+    from unittest import mock
 
     from routers import engine
 
@@ -381,7 +383,7 @@ def test_engine_load_fires_background_keep_alive_indefinite(monkeypatch):
 
 def test_engine_models_reports_loading_flag(monkeypatch):
     import asyncio
-    import unittest.mock as mock
+    from unittest import mock
 
     from routers import engine
 
@@ -405,7 +407,7 @@ def test_engine_models_reports_loading_flag(monkeypatch):
 
 def test_engine_unload_evicts_model(monkeypatch):
     import asyncio
-    import unittest.mock as mock
+    from unittest import mock
 
     from routers import engine
 
@@ -437,7 +439,7 @@ def test_engine_unload_unreachable_raises_503(monkeypatch):
 
 def test_engine_unload_all_evicts_loaded(monkeypatch):
     import asyncio
-    import unittest.mock as mock
+    from unittest import mock
 
     from routers import engine
 
@@ -483,40 +485,38 @@ def test_info_version_matches_pyproject():
 
 
 def test_check_start_rate_allows_within_limit():
-    from routers.chat import _store
+    from sessions import MemorySessions
 
-    _store._start_counts.clear()
+    store = MemorySessions()
     for _ in range(20):
-        _store.check_start_rate("1.2.3.4")
+        store.check_start_rate("1.2.3.4")
 
 
 def test_check_start_rate_blocks_excess():
     import pytest
     from fastapi import HTTPException
-    from routers.chat import _store
+    from sessions import MemorySessions
 
-    _store._start_counts.clear()
+    store = MemorySessions()
     for _ in range(20):
-        _store.check_start_rate("5.6.7.8")
+        store.check_start_rate("5.6.7.8")
     with pytest.raises(HTTPException) as exc_info:
-        _store.check_start_rate("5.6.7.8")
+        store.check_start_rate("5.6.7.8")
     assert exc_info.value.status_code == 429
 
 
 def test_check_start_rate_resets_after_window(monkeypatch):
-    from routers.chat import _store
+    import time
 
-    _store._start_counts.clear()
-    for _ in range(_store._MAX_STARTS):
-        _store.check_start_rate("9.9.9.9")
+    from sessions import _StartRateLimit
 
-    count, window_start = _store._start_counts["9.9.9.9"]
-    _store._start_counts["9.9.9.9"] = (
-        count,
-        window_start - _store._RATE_WINDOW - 1,
-    )
+    limit = _StartRateLimit(max_starts=2, window=60)
+    limit.check("9.9.9.9")
+    limit.check("9.9.9.9")
+    later = time.monotonic() + 61
+    monkeypatch.setattr(time, "monotonic", lambda: later)
 
-    _store.check_start_rate("9.9.9.9")
+    limit.check("9.9.9.9")
 
 
 # ── chat.py periodic cleanup Tests ─────────────────────────────────────────
@@ -525,12 +525,12 @@ def test_check_start_rate_resets_after_window(monkeypatch):
 def test_evict_expired_removes_only_stale_sessions():
     import time
 
-    from routers.chat import _SessionStore
+    from sessions import SESSION_TTL, MemorySessions
 
-    store = _SessionStore()
+    store = MemorySessions()
     fresh = store.create(object())
     stale = store.create(object())
-    store._session_times[stale] = time.monotonic() - store._SESSION_TTL - 1
+    store._session_times[stale] = time.monotonic() - SESSION_TTL - 1
 
     store.evict_expired()
 
@@ -542,12 +542,12 @@ def test_periodic_cleanup_evicts_expired(monkeypatch):
     import asyncio
     import time
 
-    from routers.chat import _SessionStore
+    from sessions import SESSION_TTL, MemorySessions
 
-    store = _SessionStore()
+    store = MemorySessions()
     monkeypatch.setattr(store, "_CLEANUP_INTERVAL", 0.01)
     sid = store.create(object())
-    store._session_times[sid] = time.monotonic() - store._SESSION_TTL - 1
+    store._session_times[sid] = time.monotonic() - SESSION_TTL - 1
 
     async def _run():
         task = asyncio.create_task(store.run_periodic_cleanup())

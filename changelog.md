@@ -2,6 +2,26 @@
 ## Changelog - agents7 UI
 
 
+### v0.51.0 - 12th December 2026
+
+- Added `backend/sessions.py`: where chat sessions live between requests.
+  - `MemorySessions`: the live chatter in this process, as before.
+  - `DynamoSessions`: a DynamoDB item per session, the chatter rebuilt on
+    every request with its history passed through `from_yaml`'s
+    overrides. Chosen when `CHAT_SESSIONS_TABLE` is set, for AWS Lambda.
+- Updated `backend/routers/chat.py`:
+  - `_build_chatter()`: builds a session's chatter from what it was
+    started with; `start_chat` and the DynamoDB store share it.
+  - `_Transcript.to_dict()` / `from_dict()`, so a transcript can be stored.
+- Updated `backend/pyproject.toml`:
+  - agents7 v9.28.0, for `from_yaml` overrides.
+  - An `aws` extra with boto3, and moto for the tests.
+- Updated `Dockerfile.backend`: agents7 v9.28.0.
+- Updated `.env.example`: `CHAT_SESSIONS_TABLE`.
+- Added `backend/tests/test_sessions.py`: 10 tests.
+- Updated `backend/tests/test_security.py`: the rate-limit and expiry
+  tests use the new store.
+
 ### v0.50.6 - 11th December 2026
 
 - Updated `frontend/src/pages/Runner.svelte`: only the inputs keep the 700px width limit. The agent description, the output card and the steps list fill the page column, so on a wide window the description no longer wraps at 700px.
