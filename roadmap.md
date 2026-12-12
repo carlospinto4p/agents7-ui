@@ -24,6 +24,12 @@ rationale lives in the docs or ADRs it cites.
 2. **Next: resume page and feature work.** No item of its own —
    this is the release valve for ordinary work now that step 1 has
    shipped, not a task.
+3. **Host the backend on AWS Lambda** (decided 12th December 2026),
+   tracked in `backlog.md` under 2026.11.23. A Lambda keeps nothing
+   between requests, so the backend keeps nothing in memory or on
+   disk when it runs there: sessions in DynamoDB, edits and facts in
+   S3. **Gate: no `cdk deploy` before the owner has seen the
+   template diff.**
 
 ## Standing invariants (apply to every session)
 

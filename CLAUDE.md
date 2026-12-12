@@ -46,6 +46,11 @@ raw `python` commands. The frontend uses `pnpm` through corepack.
 uv sync --project backend
 uv run --project backend pytest backend/tests/ -v
 
+# AWS stacks (CDK, `infra/`): install, template tests. Deploying is
+# in docs/aws.md and needs the owner's go after `cdk diff`.
+uv sync --project infra
+uv run --project infra pytest infra/tests/ -v
+
 # Frontend: install, build, browser tests (Playwright, API stubbed)
 corepack pnpm --dir frontend install
 corepack pnpm --dir frontend run build

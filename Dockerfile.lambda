@@ -1,0 +1,57 @@
+# The backend as an AWS Lambda image. Build it with
+# `scripts/build_lambda_image.sh`, which supplies the two agent
+# checkouts as the `galanto` and `nicks_tagger` build contexts: both
+# repositories are private, so the image cannot fetch them itself.
+#
+# Lambda runs uvicorn as it is, through the Lambda Web Adapter: the
+# adapter is a Lambda extension that turns each invocation into an
+# HTTP request to port 8000 and streams the response back, which is
+# what keeps the chat's server-sent events working.
+FROM public.ecr.aws/awsguru/aws-lambda-adapter:1.0.0 AS adapter
+
+FROM python:3.12-slim
+
+COPY --from=adapter /lambda-adapter /opt/extensions/lambda-adapter
+
+RUN pip install --no-cache-dir uv
+
+WORKDIR /app
+
+# The same tag `backend/pyproject.toml` pins, with the `aws` extra's
+# boto3 for the DynamoDB sessions and the S3 copy of the catalog.
+ARG AGENTS7_TAG=v9.28.0
+RUN uv pip install --system \
+    "agents7[anthropic,openai] @ https://github.com/carlospinto4p/agents7/archive/refs/tags/${AGENTS7_TAG}.tar.gz" \
+    "boto3>=1.35"
+
+RUN uv pip install --system "fastapi>=0.115.0" "uvicorn[standard]>=0.34.0" "pyyaml>=6.0" "httpx>=0.28.0"
+
+# The agents. They go on the import path rather than being installed:
+# an installed agent package also announces its config through an
+# entry point, and the backend would then list each agent twice, once
+# from this folder and once from the install. Their only dependency
+# beyond the framework is nicks_tagger's rapidfuzz.
+COPY --from=galanto / /app/catalog/galanto/
+COPY --from=nicks_tagger / /app/catalog/nicks_tagger/
+RUN uv pip install --system "rapidfuzz>=3.0.0"
+ENV PYTHONPATH=/app/catalog/galanto/src:/app/catalog/nicks_tagger/src
+
+# `cloud_setup` copies this to /tmp/catalog at start when `DATA_BUCKET`
+# is set, since the image itself is read-only on Lambda.
+ENV CATALOG_PATH=/app/catalog
+
+# The backend's warning and error files would fail to open on the
+# read-only image, so they go to /tmp and die with the worker. The
+# record that is kept is the console output, which Lambda sends to
+# CloudWatch.
+ENV LOGS_DIR=/tmp
+
+ENV AWS_LWA_PORT=8000 \
+    AWS_LWA_READINESS_CHECK_PATH=/api/health \
+    AWS_LWA_INVOKE_MODE=response_stream
+
+COPY backend/ backend/
+
+WORKDIR /app/backend
+
+CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]

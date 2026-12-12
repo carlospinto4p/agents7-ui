@@ -8,14 +8,36 @@
   on a phone"), add it to the home screen, and go through Catalog,
   Runner, Chatter and Eval. (MEDIUM, S)
 - [ ] **Host the backend on AWS so the phone reaches it away from
-  home.** The owner chose AWS on 10th December 2026. The Android app
-  (its own repository, `carlospinto4p/agents7-kotlin`, which tracks its
-  screens in its own backlog) calls this backend over HTTP at an address
-  set in the app, and today only reaches it on the home Wi-Fi at port
-  5191. The images exist (`Dockerfile.backend`, `docker-compose.yml`).
-  Still to decide: the AWS service, how the catalog folder and the model
-  provider keys get there, https, and setting `API_KEY`, which the app
-  learns to send in its own backlog. (MEDIUM, L)
+  home.** The owner chose AWS on 10th December 2026 and the shape on
+  12th December 2026 (roadmap step 3): one Lambda run from a container
+  image, reached at its free HTTPS function URL with response streaming,
+  started on demand. Fargate, App Runner (closed to new customers since
+  30th April 2026) and AWS Batch were weighed and set aside. Approved
+  resources, eu-west-2, names prefixed `agents7-ui-`: an ECR repository
+  and the Lambda (`agents7-ui-backend`), a DynamoDB table for chat
+  sessions (`agents7-ui-chat-sessions`), an S3 bucket for the Reads
+  page's `feedback.yml` edits and galanto's character facts
+  (`agents7-ui-data`), its role and log group. Keys are SecureString
+  parameters under `/agents7/ui/`, put there by the owner. The image
+  carries galanto and nicks_tagger. Steps (MEDIUM, L):
+  - [x] Framework v9.28.0: `from_yaml(path, **overrides)` replaces a
+    chatter's memory, fact store and call log.
+  - [x] Backend v0.51.0: chat sessions in DynamoDB when
+    `CHAT_SESSIONS_TABLE` is set, the chatter rebuilt each request.
+  - [x] Backend v0.52.0: a writable copy of the catalog in `/tmp`, laid
+    over with the `DATA_BUCKET` bucket's files and put back after each
+    write (feedback, saved reads, facts); keys from `PARAMETER_PATH`.
+  - [x] Backend v0.53.0: `Dockerfile.lambda` and
+    `scripts/build_lambda_image.sh`. Checked locally on a read-only
+    disk; the adapter itself only runs on Lambda, so the first real
+    test of it is the deploy.
+  - [x] Backend v0.54.0: `infra/` CDK app, two stacks, steps in
+    `docs/aws.md`. Template diff taken 12th December 2026.
+  - [ ] **[manual]** Approve the deploy after reading the template diff,
+    then put `API_KEY` and `OPENAI_COMPAT_API_KEY` under `/agents7/ui/`
+    (commands in `docs/aws.md`, step 2). Nothing is deployed yet.
+  - Not in the cloud: Ollama (so nicks_tagger, which runs on Ollama,
+    needs another engine there), requests longer than Lambda's limit.
 
 ### Layout — 4th October 2026
 

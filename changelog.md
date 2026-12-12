@@ -2,6 +2,69 @@
 ## Changelog - agents7 UI
 
 
+### v0.54.0 - 12th December 2026
+
+- Added `infra/`, a CDK app with efaws, for eu-west-2:
+  - `image_repository_stack.py`: the `agents7-ui-backend` ECR repository,
+    with Lambda allowed to pull from it.
+  - `backend_stack.py`: the Lambda and its streaming URL, its role and log
+    group, the `agents7-ui-chat-sessions` table and the `agents7-ui-data`
+    bucket.
+  - `tests/test_stacks.py`: 10 tests on the synthesized templates.
+  - `uv.lock` holds `aws-cdk-lib` at 2.273.0, the newest the installed
+    `cdk` command reads.
+- Added `docs/aws.md`: what runs where, and the deploy steps.
+- Updated `README.md`: a section pointing to it.
+- Updated `CLAUDE.md`: the CDK app's install and test commands.
+- Updated `.env.example`: `PARAMETER_PATH` example matches the stack.
+- Updated `.gitignore`: `infra/cdk.out/`.
+
+### v0.53.0 - 12th December 2026
+
+- Added `Dockerfile.lambda`: the backend as an AWS Lambda image.
+  - Runs uvicorn behind the Lambda Web Adapter 1.0.0, response streaming on.
+  - Holds galanto and nicks_tagger on the import path, not installed, so
+    each is listed once.
+  - Writes its log files to /tmp; CloudWatch keeps the console output.
+- Added `scripts/build_lambda_image.sh`: exports each agent's release tag
+  with `git archive` and builds a single-platform amd64 image.
+
+### v0.52.0 - 12th December 2026
+
+- Added `backend/cloud_setup.py`, run on import before the routers:
+  - `load_parameters()`: with `PARAMETER_PATH` set, Parameter Store values
+    become environment variables named by their last segment.
+  - `prepare_catalog()`: with `DATA_BUCKET` set, the catalog is copied to
+    `/tmp/catalog` and the bucket's `catalog/` objects are laid over it.
+  - `upload_changed()`: puts back the catalog files a route just wrote,
+    leaving SQLite stores on the worker.
+- Updated the routes that write into the catalog to call `upload_changed()`:
+  - `backend/routers/reads.py`: saving feedback.
+  - `backend/routers/chat.py`: saving a read, remembering facts.
+- Updated `backend/main.py`: imports `cloud_setup` before the routers.
+- Updated `.env.example`: `DATA_BUCKET`, `PARAMETER_PATH`.
+- Added `backend/tests/test_cloud_setup.py`: 9 tests.
+
+### v0.51.0 - 12th December 2026
+
+- Added `backend/sessions.py`: where chat sessions live between requests.
+  - `MemorySessions`: the live chatter in this process, as before.
+  - `DynamoSessions`: a DynamoDB item per session, the chatter rebuilt on
+    every request with its history passed through `from_yaml`'s
+    overrides. Chosen when `CHAT_SESSIONS_TABLE` is set, for AWS Lambda.
+- Updated `backend/routers/chat.py`:
+  - `_build_chatter()`: builds a session's chatter from what it was
+    started with; `start_chat` and the DynamoDB store share it.
+  - `_Transcript.to_dict()` / `from_dict()`, so a transcript can be stored.
+- Updated `backend/pyproject.toml`:
+  - agents7 v9.28.0, for `from_yaml` overrides.
+  - An `aws` extra with boto3, and moto for the tests.
+- Updated `Dockerfile.backend`: agents7 v9.28.0.
+- Updated `.env.example`: `CHAT_SESSIONS_TABLE`.
+- Added `backend/tests/test_sessions.py`: 10 tests.
+- Updated `backend/tests/test_security.py`: the rate-limit and expiry
+  tests use the new store.
+
 ### v0.50.6 - 11th December 2026
 
 - Updated `frontend/src/pages/Runner.svelte`: only the inputs keep the 700px width limit. The agent description, the output card and the steps list fill the page column, so on a wide window the description no longer wraps at 700px.

@@ -15,6 +15,7 @@ replaces.
 
 import logging
 import os
+import time
 from pathlib import Path
 
 from agents7.eval.chat_feedback import (
@@ -28,6 +29,7 @@ from agents7.eval.chat_feedback import (
 )
 from agents7.eval.chat_review import load_recording, read_payload
 from agents7.exceptions import Agents7Exception
+from cloud_setup import upload_changed
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
@@ -299,6 +301,7 @@ def save_read_feedback(path: str, body: FeedbackIn) -> dict:
     :param body: The entries the operator just wrote.
     :return: The feedback as saved, and the rendered report.
     """
+    started = time.time()
     folder = _resolve(path)
     recordings = _recordings(folder)
     if not recordings:
@@ -339,6 +342,7 @@ def save_read_feedback(path: str, body: FeedbackIn) -> dict:
             entries=merged.entries,
         )
     save_feedback(merged, _feedback_path(folder))
+    upload_changed(CATALOG_PATH, started)
     return {
         "feedback": merged.to_dict(),
         "report": render_feedback(merged),

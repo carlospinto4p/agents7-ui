@@ -1,0 +1,34 @@
+[project]
+name = "agents7-ui-infra"
+version = "0.1.0"
+description = "CDK app: the backend on AWS Lambda, its image repository, sessions table and data bucket."
+requires-python = ">=3.14"
+dependencies = [
+    # `execution_role`, in efaws since 78.2.0. 80.x is the newest major
+    # the registry serves (checked 12th December 2026).
+    "efaws[cdk]>=80.0.0,<81",
+    "aws-cdk-lib>=2.273.0,<3",
+    "constructs>=10.8.1,<11",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.4.1",
+]
+
+[tool.uv]
+package = false
+
+[tool.uv.sources]
+efaws = { index = "gitlab_efaws" }
+
+# The efaws package registry on GitLab (project 32128563). Reading it
+# needs a GitLab token in `~/.netrc` or uv's own credentials.
+[[tool.uv.index]]
+name = "gitlab_efaws"
+url = "https://gitlab.com/api/v4/projects/32128563/packages/pypi/simple"
+authenticate = "always"
+explicit = true
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
