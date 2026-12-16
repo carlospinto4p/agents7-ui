@@ -2,6 +2,11 @@
 ## Changelog - agents7 UI
 
 
+### v0.54.6 - 16th December 2026
+
+- Rotated changelog: archived 2 entries to `changelog/2026.md`.
+
+
 ### v0.54.5 - 13th December 2026
 
 - Updated the changelog pre-commit guards:
@@ -318,21 +323,3 @@
   and neutral mock names (`my_tagger`); the feedback form's
   placeholder names `characters/david.yml`; `changelog.md` and
   `changelog/2026.md` reword 9 passages. Behaviour is unchanged.
-
-
-### v0.47.0 - 7th November 2026
-
-- The UI serves the repository's `samples/` by default, since the
-  agent catalog moved to its own repository:
-  - `routers/catalog.py`, `routers/reads.py`: `CATALOG_PATH` defaults to
-    `samples/`. Point it at a catalog of your own to serve its agents.
-  - `scripts/install_catalog.py`: reads the catalog from `CATALOG_PATH`
-    too, defaulting to `samples/`, which needs nothing installed.
-  - `Dockerfile.backend`: copies only `samples/` and no longer installs
-    catalog packages, so the Compose stack serves the samples alone.
-  - `README.md`, `.env.example`: say how to serve your own catalog.
-
-
-### v0.46.1 - 7th October 2026
-
-- Rotated changelog: archived 3 entries to `changelog/2026.md`.
