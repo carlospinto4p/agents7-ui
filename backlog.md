@@ -20,19 +20,6 @@
   (`agents7-ui-data`), its role and log group. Keys are SecureString
   parameters under `/agents7/ui/`, put there by the owner. The image
   carries galanto and nicks_tagger. Steps (MEDIUM, L):
-  - [x] Framework v9.28.0: `from_yaml(path, **overrides)` replaces a
-    chatter's memory, fact store and call log.
-  - [x] Backend v0.51.0: chat sessions in DynamoDB when
-    `CHAT_SESSIONS_TABLE` is set, the chatter rebuilt each request.
-  - [x] Backend v0.52.0: a writable copy of the catalog in `/tmp`, laid
-    over with the `DATA_BUCKET` bucket's files and put back after each
-    write (feedback, saved reads, facts); keys from `PARAMETER_PATH`.
-  - [x] Backend v0.53.0: `Dockerfile.lambda` and
-    `scripts/build_lambda_image.sh`. Checked locally on a read-only
-    disk; the adapter itself only runs on Lambda, so the first real
-    test of it is the deploy.
-  - [x] Backend v0.54.0: `infra/` CDK app, two stacks, steps in
-    `docs/aws.md`. Template diff taken 12th December 2026.
   - [ ] **[manual]** Chat with galanto from the phone on the deployed
     backend, once the app sends the key (agents7-kotlin backlog, "Send
     the backend's API key"). Deployed 12th December 2026, image 0.54.1
