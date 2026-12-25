@@ -2,6 +2,13 @@
 ## Changelog - agents7 UI
 
 
+### v0.54.7 - 25th December 2026
+
+- `.claude/rules/versioning.md`: breaking changes are collected for the
+  next major version, which the maintainer decides when to make. One that
+  touches nothing released yet takes a minor version.
+
+
 ### v0.54.6 - 16th December 2026
 
 - Rotated changelog: archived 2 entries to `changelog/2026.md`.
