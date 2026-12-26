@@ -2,6 +2,16 @@
 ## Changelog - agents7 UI
 
 
+### v0.54.8 - 26th December 2026
+
+- Removed the `warn-unstaged-claude` pre-commit check and its script. It never
+  stopped a commit: pre-commit sets unstaged edits aside before it runs any
+  hook.
+- Updated the changelog scripts in `.pre-commit-scripts/` and `scripts/`: they
+  also read a Godot project's version, and skip crates copied into
+  `src-tauri/vendor/`.
+
+
 ### v0.54.7 - 25th December 2026
 
 - `.claude/rules/versioning.md`: breaking changes are collected for the
