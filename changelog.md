@@ -2,6 +2,11 @@
 ## Changelog - agents7 UI
 
 
+### v0.54.9 - 28th December 2026
+
+- Rotated changelog: archived 3 entries to `changelog/2026.md`.
+
+
 ### v0.54.8 - 26th December 2026
 
 - Removed the `warn-unstaged-claude` pre-commit check and its script. It never
@@ -319,24 +324,3 @@
   `.gitignore` cover the new layout.
 - `tests/test_security.py`: the README tests read package metadata,
   and a new test checks the `404`.
-
-
-### v0.47.3 - 7th November 2026
-
-- Root `CLAUDE.md`: the framework moved to its own repository, checked
-  out at `../framework`; `agents7_framework/` here is frozen, and the UI
-  keeps using it until it is split off too.
-
-
-### v0.47.2 - 7th November 2026
-
-- Rotated changelog: archived 3 entries to `changelog/2026.md`.
-
-
-### v0.47.1 - 7th November 2026
-
-- Reworded examples ahead of publishing this repository: backend
-  tests, Playwright specs and docstrings use the sample persona David
-  and neutral mock names (`my_tagger`); the feedback form's
-  placeholder names `characters/david.yml`; `changelog.md` and
-  `changelog/2026.md` reword 9 passages. Behaviour is unchanged.
