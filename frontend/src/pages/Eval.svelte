@@ -1,68 +1,71 @@
 <script>
-  import { downloadJson, fmtCost, retryLabel } from '../lib/format.js'
+  import { downloadJson, fmtCost, retryLabel } from '../lib/format.js';
 
-  let agents = $state([])
-  let selectedAgent = $state('')
+  let agents = $state([]);
+  let selectedAgent = $state('');
   /** @type {any} */
-  let result = $state(null)
-  let loading = $state(false)
+  let result = $state(null);
+  let loading = $state(false);
   /** @type {string | null} */
-  let error = $state(null)
+  let error = $state(null);
 
   let selectedSummary = $derived(
-    agents.find(a => a.name === selectedAgent) ?? null
-  )
+    agents.find((a) => a.name === selectedAgent) ?? null,
+  );
 
   $effect(() => {
     fetch('/api/catalog')
-      .then(r => r.json())
-      .then(d => {
-        agents = d
-        if (d.length > 0) selectedAgent = d[0].name
+      .then((r) => r.json())
+      .then((d) => {
+        agents = d;
+        if (d.length > 0) selectedAgent = d[0].name;
       })
-      .catch(() => {})
-  })
+      .catch(() => {});
+  });
 
   async function runEval() {
-    if (!selectedAgent) return
-    loading = true
-    error = null
-    result = null
+    if (!selectedAgent) return;
+    loading = true;
+    error = null;
+    result = null;
     try {
-      const res = await fetch(`/api/eval/${encodeURIComponent(selectedAgent)}`, {
-        method: 'POST'
-      })
+      const res = await fetch(
+        `/api/eval/${encodeURIComponent(selectedAgent)}`,
+        {
+          method: 'POST',
+        },
+      );
       if (!res.ok) {
-        const body = await res.json()
-        throw new Error(body.detail || `HTTP ${res.status}`)
+        const body = await res.json();
+        throw new Error(body.detail || `HTTP ${res.status}`);
       }
-      result = await res.json()
+      result = await res.json();
     } catch (e) {
-      error = e.message
+      error = e.message;
     } finally {
-      loading = false
+      loading = false;
     }
   }
 
   function pct(n, d) {
-    return d > 0 ? Math.round((n / d) * 100) : 0
+    return d > 0 ? Math.round((n / d) * 100) : 0;
   }
 
   function fmt(val) {
-    if (val === null || val === undefined) return '—'
-    if (typeof val === 'object') return JSON.stringify(val)
-    return String(val)
+    if (val === null || val === undefined) return '—';
+    if (typeof val === 'object') return JSON.stringify(val);
+    return String(val);
   }
 
   function accuracyColor(ratio) {
-    if (ratio === 1) return 'green'
-    if (ratio >= 0.7) return 'yellow'
-    return 'red'
+    if (ratio === 1) return 'green';
+    if (ratio >= 0.7) return 'yellow';
+    return 'red';
   }
 
   // A tool agent is scored on its trajectory, so the run carries a
   // `trajectory` block instead of the per-category breakdown.
-  let trajectory = $derived(result?.trajectory ?? null)
+  let trajectory = $derived(result?.trajectory ?? null);
 
   let perToolRows = $derived(
     Object.entries(trajectory?.per_tool ?? {})
@@ -72,7 +75,7 @@
         recall: stats.expected > 0 ? stats.matched / stats.expected : 0,
       }))
       .sort((a, b) => a.recall - b.recall),
-  )
+  );
 
   // Accuracy per output field, worst first — a run can score well
   // overall while one field is carrying the others.
@@ -86,7 +89,7 @@
       : Object.entries(result?.per_field ?? {})
           .map(([name, accuracy]) => ({ name, accuracy }))
           .sort((a, b) => a.accuracy - b.accuracy),
-  )
+  );
 
   // What the run cost, in one line:
   // "12 calls · 4,320 tok · 41.2s (3.4s avg, 1.5–6.0s) · $0.0034".
@@ -99,43 +102,50 @@
   // reports no calls, and the line is omitted rather than rendered
   // as a run of zero.
   let callsLine = $derived.by(() => {
-    const c = result?.calls
-    if (!c) return ''
-    const t = result?.timing
-    const parts = [`${c.calls} ${c.calls === 1 ? 'call' : 'calls'}`]
+    const c = result?.calls;
+    if (!c) return '';
+    const t = result?.timing;
+    const parts = [`${c.calls} ${c.calls === 1 ? 'call' : 'calls'}`];
     if (c.tokens || c.prompt_tokens) {
-      parts.push(`${(c.tokens + c.prompt_tokens).toLocaleString()} tok`)
+      parts.push(`${(c.tokens + c.prompt_tokens).toLocaleString()} tok`);
     }
-    let time = `${c.total_duration.toFixed(1)}s`
+    let time = `${c.total_duration.toFixed(1)}s`;
     if (c.calls > 1) {
-      time += ` (${c.avg_duration.toFixed(1)}s avg`
-      if (t) time += `, ${t.min_s.toFixed(1)}–${t.max_s.toFixed(1)}s`
-      time += ')'
+      time += ` (${c.avg_duration.toFixed(1)}s avg`;
+      if (t) time += `, ${t.min_s.toFixed(1)}–${t.max_s.toFixed(1)}s`;
+      time += ')';
     }
-    parts.push(time)
+    parts.push(time);
     // An unpriced run is not a free one, so it says so in words
     // rather than showing $0.00.
     parts.push(
       c.cost_cents == null ? 'unpriced' : fmtCost(c.cost_cents) || '$0.00',
-    )
-    if (c.cached_calls) parts.push(`${c.cached_calls} cached`)
-    const retries = retryLabel(c)
-    if (retries) parts.push(retries)
-    return parts.join(' · ')
-  })
+    );
+    if (c.cached_calls) parts.push(`${c.cached_calls} cached`);
+    const retries = retryLabel(c);
+    if (retries) parts.push(retries);
+    return parts.join(' · ');
+  });
 
   // The rows the agent never answered, as opposed to answered
   // wrongly. Counted separately because an accuracy that folds
   // them in is reporting a broken run as a bad one.
   let erroredCount = $derived(
-    (result?.mismatches ?? []).filter(m => m.error).length,
-  )
+    (result?.mismatches ?? []).filter((m) => m.error).length,
+  );
 </script>
 
 <div class="eval-page">
   <div class="page-header">
     <h2>Evaluation</h2>
-    <p class="intro-desc">Measures accuracy against a golden dataset: curated inputs with known expected outputs. Results include an overall score, accuracy per output field, a per-category breakdown, what the run cost in calls, tokens, time and money, and a mismatch list for every failure. A tool agent is scored on its trajectory instead: which tools it called, in what order, with which arguments.</p>
+    <p class="intro-desc">
+      Measures accuracy against a golden dataset: curated inputs with known
+      expected outputs. Results include an overall score, accuracy per output
+      field, a per-category breakdown, what the run cost in calls, tokens, time
+      and money, and a mismatch list for every failure. A tool agent is scored
+      on its trajectory instead: which tools it called, in what order, with
+      which arguments.
+    </p>
   </div>
 
   <div class="controls">
@@ -151,7 +161,9 @@
       <button
         class="dl-btn"
         onclick={() => downloadJson(`${selectedAgent}-eval.json`, result)}
-      >⬇ JSON</button>
+      >
+        ⬇ JSON
+      </button>
     {/if}
   </div>
 
@@ -180,8 +192,7 @@
       </div>
       <p class="meta">
         Golden set: <span class="mono">{result.golden_set}</span>
-        · {result.total} entries
-        · {result.failed} failed
+        · {result.total} entries · {result.failed} failed
         {#if erroredCount > 0}
           · <span class="errored">{erroredCount} never answered</span>
         {/if}
@@ -199,10 +210,9 @@
         <h3>Trajectory</h3>
         <p class="meta traj-meta">
           Match mode: <span class="mono">{trajectory.mode}</span>
-          · {trajectory.matched_calls}/{trajectory.expected_calls} expected calls made
-          ({pct(trajectory.matched_calls, trajectory.expected_calls)}%)
-          · {trajectory.extra_calls} extra
-          · {trajectory.failed_calls ?? 0} rejected
+          · {trajectory.matched_calls}/{trajectory.expected_calls} expected calls
+          made ({pct(trajectory.matched_calls, trajectory.expected_calls)}%) · {trajectory.extra_calls}
+          extra · {trajectory.failed_calls ?? 0} rejected
         </p>
 
         {#if perToolRows.length > 0}
@@ -239,9 +249,8 @@
         <h3>Per-field</h3>
         <p class="meta">
           How often each output field matched, across all
-          {result.total} entries. A row passes only when every field
-          does, so overall accuracy is never higher than the worst
-          field here.
+          {result.total} entries. A row passes only when every field does, so overall
+          accuracy is never higher than the worst field here.
         </p>
         <table>
           <thead>
@@ -298,7 +307,9 @@
 
     {#if result.mismatches.length > 0}
       <section>
-        <h3>Mismatches <span class="count">({result.mismatches.length})</span></h3>
+        <h3>
+          Mismatches <span class="count">({result.mismatches.length})</span>
+        </h3>
         <div class="mismatches">
           {#each result.mismatches as m, i}
             <div class="mismatch">
@@ -311,7 +322,9 @@
                 {#if trajectory}
                   <div class="mismatch-row">
                     <span class="label">Called</span>
-                    <span class="mono">{m.called.length > 0 ? m.called.join(' → ') : '—'}</span>
+                    <span class="mono">
+                      {m.called.length > 0 ? m.called.join(' → ') : '—'}
+                    </span>
                   </div>
                   {#if m.missing.length > 0}
                     <div class="mismatch-row">
@@ -363,7 +376,10 @@
 </div>
 
 <style>
-  .eval-page { max-width: 860px; margin: 0 auto; }
+  .eval-page {
+    max-width: 860px;
+    margin: 0 auto;
+  }
 
   .page-header {
     display: flex;
@@ -371,7 +387,10 @@
     gap: 0.4rem;
     margin-bottom: 1.5rem;
   }
-  .page-header h2 { margin: 0; color: var(--text-strong); }
+  .page-header h2 {
+    margin: 0;
+    color: var(--text-strong);
+  }
   .intro-desc {
     color: var(--text-muted);
     font-size: 1.0625rem;
@@ -402,7 +421,9 @@
     background: var(--bg-surface);
     color: var(--text);
   }
-  select:disabled { opacity: 0.4; }
+  select:disabled {
+    opacity: 0.4;
+  }
 
   button {
     padding: 0.35rem 0.9rem;
@@ -413,8 +434,13 @@
     cursor: pointer;
     font-size: 1.0625rem;
   }
-  button:disabled { opacity: 0.4; cursor: not-allowed; }
-  button:hover:not(:disabled) { background: var(--bg-raised); }
+  button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+  button:hover:not(:disabled) {
+    background: var(--bg-raised);
+  }
 
   /* Summary */
   .summary {
@@ -431,8 +457,16 @@
     align-items: baseline;
     margin-bottom: 0.5rem;
   }
-  .accuracy-label { font-weight: 600; font-size: 1.0625rem; color: var(--text-muted); }
-  .accuracy-value { font-size: 1.5rem; font-weight: 700; color: var(--text-strong); }
+  .accuracy-label {
+    font-weight: 600;
+    font-size: 1.0625rem;
+    color: var(--text-muted);
+  }
+  .accuracy-value {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--text-strong);
+  }
 
   .accuracy-bar {
     height: 10px;
@@ -446,15 +480,30 @@
     border-radius: 5px;
     transition: width 0.4s ease;
   }
-  .accuracy-fill.green  { background: var(--pass); }
-  .accuracy-fill.yellow { background: var(--warn); }
-  .accuracy-fill.red    { background: var(--fail); }
+  .accuracy-fill.green {
+    background: var(--pass);
+  }
+  .accuracy-fill.yellow {
+    background: var(--warn);
+  }
+  .accuracy-fill.red {
+    background: var(--fail);
+  }
 
-  .meta { margin: 0; font-size: 1.0625rem; color: var(--text-muted); }
-  .traj-meta { margin-bottom: 0.75rem; line-height: 1.5; }
+  .meta {
+    margin: 0;
+    font-size: 1.0625rem;
+    color: var(--text-muted);
+  }
+  .traj-meta {
+    margin-bottom: 0.75rem;
+    line-height: 1.5;
+  }
 
   /* Tables */
-  section { margin-bottom: 1.75rem; }
+  section {
+    margin-bottom: 1.75rem;
+  }
 
   h3 {
     margin: 0 0 0.75rem;
@@ -462,14 +511,18 @@
     font-weight: 600;
     color: var(--text-strong);
   }
-  .count { color: var(--text-muted); font-weight: 400; }
+  .count {
+    color: var(--text-muted);
+    font-weight: 400;
+  }
 
   table {
     width: 100%;
     border-collapse: collapse;
     font-size: 1.0625rem;
   }
-  th, td {
+  th,
+  td {
     padding: 0.5rem 0.75rem;
     text-align: left;
     border-bottom: 1px solid var(--border);
@@ -491,12 +544,25 @@
     font-size: 1.0625rem;
     font-weight: 600;
   }
-  .badge.green  { background: var(--pass-bg); color: var(--pass); }
-  .badge.yellow { background: var(--warn-bg); color: var(--warn); }
-  .badge.red    { background: var(--fail-bg); color: var(--fail); }
+  .badge.green {
+    background: var(--pass-bg);
+    color: var(--pass);
+  }
+  .badge.yellow {
+    background: var(--warn-bg);
+    color: var(--warn);
+  }
+  .badge.red {
+    background: var(--fail-bg);
+    color: var(--fail);
+  }
 
   /* Mismatches */
-  .mismatches { display: flex; flex-direction: column; gap: 0.75rem; }
+  .mismatches {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
 
   .mismatch {
     display: flex;
@@ -515,7 +581,12 @@
     padding-top: 2px;
   }
 
-  .mismatch-body { flex: 1; display: flex; flex-direction: column; gap: 0.3rem; }
+  .mismatch-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+  }
 
   .mismatch-row {
     display: flex;
@@ -532,12 +603,29 @@
     letter-spacing: 0.03em;
   }
 
-  .mono { font-family: monospace; font-size: 1.0625rem; word-break: break-all; color: var(--text); }
-  .expected { color: var(--pass); }
-  .actual   { color: var(--fail); }
+  .mono {
+    font-family: monospace;
+    font-size: 1.0625rem;
+    word-break: break-all;
+    color: var(--text);
+  }
+  .expected {
+    color: var(--pass);
+  }
+  .actual {
+    color: var(--fail);
+  }
 
-  .msg { padding: 0.5rem 0; }
-  .error { color: var(--fail); }
-  .errored { color: var(--fail); }
-  .muted { color: var(--text-muted); }
+  .msg {
+    padding: 0.5rem 0;
+  }
+  .error {
+    color: var(--fail);
+  }
+  .errored {
+    color: var(--fail);
+  }
+  .muted {
+    color: var(--text-muted);
+  }
 </style>

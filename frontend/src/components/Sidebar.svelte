@@ -11,77 +11,77 @@
     canStart = false,
     starting = false,
     onstart = () => {},
-  } = $props()
+  } = $props();
 
   // ── Drag-to-resize ──────────────────────────────────────
   // Width is user-adjustable via the right-edge handle and
   // persisted across sessions in localStorage. Clamped so the
   // sidebar can never collapse below its icons+labels or grow
   // past a sensible share of the viewport.
-  const MIN_WIDTH = 180
-  const MAX_WIDTH = 420
-  const DEFAULT_WIDTH = 300
-  const STORAGE_KEY = 'agents7.sidebarWidth'
+  const MIN_WIDTH = 180;
+  const MAX_WIDTH = 420;
+  const DEFAULT_WIDTH = 300;
+  const STORAGE_KEY = 'agents7.sidebarWidth';
 
   function loadWidth() {
-    const raw = Number(localStorage.getItem(STORAGE_KEY))
-    return raw >= MIN_WIDTH && raw <= MAX_WIDTH ? raw : DEFAULT_WIDTH
+    const raw = Number(localStorage.getItem(STORAGE_KEY));
+    return raw >= MIN_WIDTH && raw <= MAX_WIDTH ? raw : DEFAULT_WIDTH;
   }
 
-  let width = $state(loadWidth())
-  let dragging = $state(false)
+  let width = $state(loadWidth());
+  let dragging = $state(false);
 
   function startResize(e) {
-    e.preventDefault()
-    dragging = true
-    const startX = e.clientX
-    const startW = width
-    document.body.style.userSelect = 'none'
-    document.body.style.cursor = 'col-resize'
+    e.preventDefault();
+    dragging = true;
+    const startX = e.clientX;
+    const startW = width;
+    document.body.style.userSelect = 'none';
+    document.body.style.cursor = 'col-resize';
 
     const onMove = (ev) => {
-      const next = startW + (ev.clientX - startX)
-      width = Math.min(MAX_WIDTH, Math.max(MIN_WIDTH, next))
-    }
+      const next = startW + (ev.clientX - startX);
+      width = Math.min(MAX_WIDTH, Math.max(MIN_WIDTH, next));
+    };
     const onUp = () => {
-      dragging = false
-      document.body.style.userSelect = ''
-      document.body.style.cursor = ''
-      localStorage.setItem(STORAGE_KEY, String(width))
-      window.removeEventListener('mousemove', onMove)
-      window.removeEventListener('mouseup', onUp)
-    }
-    window.addEventListener('mousemove', onMove)
-    window.addEventListener('mouseup', onUp)
+      dragging = false;
+      document.body.style.userSelect = '';
+      document.body.style.cursor = '';
+      localStorage.setItem(STORAGE_KEY, String(width));
+      window.removeEventListener('mousemove', onMove);
+      window.removeEventListener('mouseup', onUp);
+    };
+    window.addEventListener('mousemove', onMove);
+    window.addEventListener('mouseup', onUp);
   }
 
   function resetWidth() {
-    width = DEFAULT_WIDTH
-    localStorage.setItem(STORAGE_KEY, String(width))
+    width = DEFAULT_WIDTH;
+    localStorage.setItem(STORAGE_KEY, String(width));
   }
 
   // Keyboard resizing: focus the handle and nudge with arrows.
   function onHandleKey(e) {
-    const step = e.shiftKey ? 24 : 8
-    let next = width
-    if (e.key === 'ArrowLeft') next = width - step
-    else if (e.key === 'ArrowRight') next = width + step
-    else if (e.key === 'Home') next = MIN_WIDTH
-    else if (e.key === 'End') next = MAX_WIDTH
-    else return
-    e.preventDefault()
-    width = Math.min(MAX_WIDTH, Math.max(MIN_WIDTH, next))
-    localStorage.setItem(STORAGE_KEY, String(width))
+    const step = e.shiftKey ? 24 : 8;
+    let next = width;
+    if (e.key === 'ArrowLeft') next = width - step;
+    else if (e.key === 'ArrowRight') next = width + step;
+    else if (e.key === 'Home') next = MIN_WIDTH;
+    else if (e.key === 'End') next = MAX_WIDTH;
+    else return;
+    e.preventDefault();
+    width = Math.min(MAX_WIDTH, Math.max(MIN_WIDTH, next));
+    localStorage.setItem(STORAGE_KEY, String(width));
   }
 
   // ── Phone menu ──────────────────────────────────────────
   // Below 640px the sidebar leaves the layout: a top bar shows the
   // page name and a menu button, and the sidebar slides in over the
   // page as a drawer. Picking a page, the backdrop or Escape closes it.
-  let menuOpen = $state(false)
+  let menuOpen = $state(false);
 
   function onWindowKey(e) {
-    if (e.key === 'Escape' && menuOpen) menuOpen = false
+    if (e.key === 'Escape' && menuOpen) menuOpen = false;
   }
 
   // Each nav item carries the SVG inner markup for its icon (24x24,
@@ -127,11 +127,11 @@
       label: 'Reads',
       icon: '<path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>',
     },
-  ]
+  ];
 
   const pageLabel = $derived(
-    nav.find(item => item.key === page)?.label ?? 'agents7',
-  )
+    nav.find((item) => item.key === page)?.label ?? 'agents7',
+  );
 </script>
 
 <svelte:window onkeydown={onWindowKey} />
@@ -360,7 +360,9 @@
     font-size: 1.0625rem;
     text-decoration: none;
     border: 1px solid transparent;
-    transition: background 0.12s ease, color 0.12s ease;
+    transition:
+      background 0.12s ease,
+      color 0.12s ease;
   }
   .nav-item:hover {
     background: var(--bg-raised);
@@ -532,7 +534,9 @@
       padding-bottom: env(safe-area-inset-bottom);
       transform: translateX(-100%);
       visibility: hidden;
-      transition: transform 0.2s ease, visibility 0.2s;
+      transition:
+        transform 0.2s ease,
+        visibility 0.2s;
       box-shadow: 0 0 24px rgba(0, 0, 0, 0.5);
     }
     .sidebar.open {

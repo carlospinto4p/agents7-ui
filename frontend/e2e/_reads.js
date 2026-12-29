@@ -5,10 +5,10 @@
 // verdicts or numbers. This file defines no `test()`, so Playwright
 // does not collect it as a spec.
 
-import { expect } from '@playwright/test'
-import { stubApi } from './_helpers.js'
+import { expect } from '@playwright/test';
+import { stubApi } from './_helpers.js';
 
-const PATH = 'demo_agent/docs/reads/2026-09-20'
+const PATH = 'demo_agent/docs/reads/2026-09-20';
 
 function turn(i, prompt, messages) {
   return {
@@ -31,7 +31,7 @@ function turn(i, prompt, messages) {
     rejected: 0,
     attempts_detail: [],
     notes: [],
-  }
+  };
 }
 
 export const CONVERSATIONS = [
@@ -57,7 +57,7 @@ export const CONVERSATIONS = [
     context: [],
     turns: [turn(1, 'hola', ['buenas'])],
   },
-]
+];
 
 /**
  * Open the Reads page on the first conversation of a stubbed read.
@@ -67,19 +67,19 @@ export const CONVERSATIONS = [
  * @returns The body of every feedback save the page made.
  */
 export async function openRead(page, entries = []) {
-  await stubApi(page)
+  await stubApi(page);
 
-  let stored = [...entries]
-  const saves = []
+  let stored = [...entries];
+  const saves = [];
   const answer = () => ({
     feedback: { entries: stored, golden: [] },
     report: '',
     rule_changes: [],
     eval_rows: 0,
-  })
+  });
 
   // Registered after stubApi, so these win over the catch-all.
-  await page.route('**/api/reads', route =>
+  await page.route('**/api/reads', (route) =>
     route.fulfill({
       json: {
         reads: [
@@ -94,11 +94,11 @@ export async function openRead(page, entries = []) {
         ],
       },
     }),
-  )
-  await page.route('**/api/reads/report?**', route =>
+  );
+  await page.route('**/api/reads/report?**', (route) =>
     route.fulfill({ json: answer() }),
-  )
-  await page.route('**/api/reads/detail?**', route =>
+  );
+  await page.route('**/api/reads/detail?**', (route) =>
     route.fulfill({
       json: {
         path: PATH,
@@ -117,15 +117,15 @@ export async function openRead(page, entries = []) {
         feedback: answer().feedback,
       },
     }),
-  )
-  await page.route('**/api/reads/feedback?**', route => {
-    const body = JSON.parse(route.request().postData() || '{}')
-    saves.push(body)
-    stored = [...stored, ...(body.entries ?? [])]
-    route.fulfill({ json: answer() })
-  })
+  );
+  await page.route('**/api/reads/feedback?**', (route) => {
+    const body = JSON.parse(route.request().postData() || '{}');
+    saves.push(body);
+    stored = [...stored, ...(body.entries ?? [])];
+    route.fulfill({ json: answer() });
+  });
 
-  await page.goto('/#/reads/conv-0')
-  await expect(page.locator('.thread')).toBeVisible()
-  return saves
+  await page.goto('/#/reads/conv-0');
+  await expect(page.locator('.thread')).toBeVisible();
+  return saves;
 }

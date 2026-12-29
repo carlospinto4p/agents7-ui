@@ -16,7 +16,7 @@ export const AGENT = {
   model: 'qwen2.5:14b',
   version: '1.0.0',
   description: 'An agent used by the e2e suite.',
-}
+};
 
 /**
  * Stub every /api boundary the app calls.
@@ -32,31 +32,31 @@ export async function stubApi(page, overrides = {}) {
     providers = [],
     models = [],
     detail = { persona: null, scene: null },
-  } = overrides
+  } = overrides;
 
   // Catch-all first — anything not explicitly stubbed below (chat
   // session start/delete, eval, ...) gets an empty 200 rather than
   // reaching a real backend.
-  await page.route('**/api/**', route => route.fulfill({ json: {} }))
+  await page.route('**/api/**', (route) => route.fulfill({ json: {} }));
 
-  await page.route('**/api/info', route =>
+  await page.route('**/api/info', (route) =>
     route.fulfill({ json: { name: 'agents7-ui', version: '0.0.0-test' } }),
-  )
-  await page.route('**/api/engine/status', route =>
+  );
+  await page.route('**/api/engine/status', (route) =>
     route.fulfill({ json: { available: true, can_start: false } }),
-  )
-  await page.route('**/api/engine/models', route =>
+  );
+  await page.route('**/api/engine/models', (route) =>
     route.fulfill({ json: { models } }),
-  )
-  await page.route('**/api/chat/providers', route =>
+  );
+  await page.route('**/api/chat/providers', (route) =>
     route.fulfill({ json: { providers } }),
-  )
+  );
   // Agent detail and the bare list are distinct patterns (the detail
   // route requires a trailing segment), so neither shadows the other.
-  await page.route('**/api/catalog/*', route =>
+  await page.route('**/api/catalog/*', (route) =>
     route.fulfill({ json: detail }),
-  )
-  await page.route('**/api/catalog', route =>
+  );
+  await page.route('**/api/catalog', (route) =>
     route.fulfill({ json: agents }),
-  )
+  );
 }

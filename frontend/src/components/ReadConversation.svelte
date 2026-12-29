@@ -1,6 +1,6 @@
 <script>
-  import { tick } from 'svelte'
-  import FeedbackForm from './FeedbackForm.svelte'
+  import { tick } from 'svelte';
+  import FeedbackForm from './FeedbackForm.svelte';
 
   // One conversation, rendered as a chat client rather than as a
   // formatted transcript: the agent on the left because it is the
@@ -22,24 +22,24 @@
     structural = [],
     onsave = () => {},
     ondelete = () => {},
-  } = $props()
+  } = $props();
 
   // Which turn currently has the form open. `null` is closed;
   // `'structural'` is the whole-conversation note, which anchors to
   // no line and is the most valuable kind of feedback there is.
   /** @type {string | number | null} */
-  let editing = $state(null)
+  let editing = $state(null);
   /** @type {any} */
-  let editingEntry = $state(null)
+  let editingEntry = $state(null);
 
   function open(key, entry = null) {
-    editing = key
-    editingEntry = entry
+    editing = key;
+    editingEntry = entry;
   }
 
   function close() {
-    editing = null
-    editingEntry = null
+    editing = null;
+    editingEntry = null;
   }
 
   // Where the keyboard goes next. Every place a form can open has
@@ -47,39 +47,39 @@
   // between those, so a read can be judged turn after turn without
   // the mouse. The whole-conversation note comes first, then the
   // turns in order.
-  let root = $state()
+  let root = $state();
 
   function neighbour(key, step) {
-    const keys = ['structural', ...conv.turns.map((t) => t.i)]
-    const at = keys.indexOf(key) + step
-    return keys[Math.min(Math.max(at, 0), keys.length - 1)]
+    const keys = ['structural', ...conv.turns.map((t) => t.i)];
+    const at = keys.indexOf(key) + step;
+    return keys[Math.min(Math.max(at, 0), keys.length - 1)];
   }
 
   async function focusAdd(key) {
-    await tick()
-    root?.querySelector(`[data-add="${key}"]`)?.focus()
+    await tick();
+    root?.querySelector(`[data-add="${key}"]`)?.focus();
   }
 
   // Saving moves on to the next turn; cancelling and deleting stay
   // on the turn they were on.
   async function save(entry) {
-    const key = editing
-    await onsave(entry)
-    close()
-    focusAdd(neighbour(key, 1))
+    const key = editing;
+    await onsave(entry);
+    close();
+    focusAdd(neighbour(key, 1));
   }
 
   function cancel() {
-    const key = editing
-    close()
-    focusAdd(key)
+    const key = editing;
+    close();
+    focusAdd(key);
   }
 
   function remove() {
-    const key = editing
-    ondelete(editingEntry)
-    close()
-    focusAdd(key)
+    const key = editing;
+    ondelete(editingEntry);
+    close();
+    focusAdd(key);
   }
 
   // Which turns have been judged, for the strip above the thread.
@@ -88,7 +88,7 @@
   // done and what is left.
   let judged = $derived(
     conv.turns.filter((t) => entriesFor(t.i).length > 0).length,
-  )
+  );
 
   // What the conversation ran with, one section per group the
   // framework names on each row. Rows with no group (a payload from
@@ -98,47 +98,47 @@
     context: 'Context',
     memory: 'Knew already',
     variants: 'Variants',
-  }
+  };
 
   // A value past this many characters gets the section's whole
   // width rather than one column of it. A variant is a line of the
   // agent's own text, so it always does.
-  const WIDE_VALUE = 48
+  const WIDE_VALUE = 48;
 
   let contextGroups = $derived.by(() => {
-    const groups = []
+    const groups = [];
     for (const row of conv.context ?? []) {
-      const key = row.group ?? ''
-      let group = groups.find((g) => g.key === key)
+      const key = row.group ?? '';
+      let group = groups.find((g) => g.key === key);
       if (!group) {
-        group = { key, title: GROUP_TITLES[key] ?? '', rows: [] }
-        groups.push(group)
+        group = { key, title: GROUP_TITLES[key] ?? '', rows: [] };
+        groups.push(group);
       }
-      group.rows.push(row)
+      group.rows.push(row);
     }
-    return groups
-  })
+    return groups;
+  });
 
   function goTo(key) {
     root
       ?.querySelector(`[data-turn="${key}"]`)
-      ?.scrollIntoView({ block: 'center' })
-    focusAdd(key)
+      ?.scrollIntoView({ block: 'center' });
+    focusAdd(key);
   }
 
   // Arrow up and down step between the turns' buttons, skipping
   // the entries and guard details that tab would stop on.
   function step(event, key) {
-    const by = { ArrowDown: 1, ArrowUp: -1 }[event.key]
-    if (!by) return
-    event.preventDefault()
-    focusAdd(neighbour(key, by))
+    const by = { ArrowDown: 1, ArrowUp: -1 }[event.key];
+    if (!by) return;
+    event.preventDefault();
+    focusAdd(neighbour(key, by));
   }
 
   function cents(value, places) {
     return value === null || value === undefined
       ? 'unpriced'
-      : `${value.toFixed(places)}c`
+      : `${value.toFixed(places)}c`;
   }
 
   // Mirrors the generated page's metrics line, including the parts
@@ -163,15 +163,14 @@
         )} (${cents(t.chatter_c, 4)} + ${cents(t.guard_c, 4)})`,
       ],
       ['running', cents(t.running_c, 3)],
-    ]
+    ];
     if (t.prompt_t) {
-      const cache =
-        t.cached_pct === null ? '' : ` (${t.cached_pct}% cached)`
-      bits.push(['tokens', `${t.prompt_t}p${cache} / ${t.out_t}g`])
+      const cache = t.cached_pct === null ? '' : ` (${t.cached_pct}% cached)`;
+      bits.push(['tokens', `${t.prompt_t}p${cache} / ${t.out_t}g`]);
     }
-    if (t.cached) bits.push(['served from cache', ''])
-    if (t.retries) bits.push(['retries', String(t.retries)])
-    return bits
+    if (t.cached) bits.push(['served from cache', '']);
+    if (t.retries) bits.push(['retries', String(t.retries)]);
+    return bits;
   }
 </script>
 
@@ -284,7 +283,9 @@
             ? `Turn ${t.i}: ${count} feedback ${count === 1 ? 'entry' : 'entries'}`
             : `Turn ${t.i}: no feedback yet`}
           onclick={() => goTo(t.i)}
-        >{t.i}</button>
+        >
+          {t.i}
+        </button>
       {/each}
     </nav>
   {/if}
@@ -335,8 +336,8 @@
                     {#if a.used_fix}<em> (this is what shipped)</em>{/if}
                     {#if a.fix_repeats}
                       <br /><em>
-                        Its suggested fix was the same text, character
-                        for character.
+                        Its suggested fix was the same text, character for
+                        character.
                       </em>
                     {/if}
                   </li>
@@ -387,7 +388,9 @@
               data-add={t.i}
               onclick={() => open(t.i)}
               onkeydown={(e) => step(e, t.i)}
-            >+ Feedback on turn {t.i}</button>
+            >
+              + Feedback on turn {t.i}
+            </button>
           {/if}
         {/if}
       </div>
@@ -396,7 +399,9 @@
 </section>
 
 <style>
-  .conv { padding-bottom: 1.5rem; }
+  .conv {
+    padding-bottom: 1.5rem;
+  }
 
   .conv-head {
     display: flex;
@@ -440,9 +445,15 @@
     gap: 0.4rem 1.2rem;
     padding: 0.8rem 1rem;
   }
-  .ctx-group + .ctx-group { border-top: 1px solid var(--border); }
-  .ctx-group.untitled { grid-template-columns: minmax(0, 1fr); }
-  .ctx-group[data-group='run'] { background: var(--bg-raised); }
+  .ctx-group + .ctx-group {
+    border-top: 1px solid var(--border);
+  }
+  .ctx-group.untitled {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ctx-group[data-group='run'] {
+    background: var(--bg-raised);
+  }
   .ctx-title {
     margin: 0;
     font-size: 1.0625rem;
@@ -457,8 +468,12 @@
   }
   /* Label over value, so a long value wraps under its own label
      instead of beside it. */
-  .ctx-row { min-width: 0; }
-  .ctx-row.wide { grid-column: 1 / -1; }
+  .ctx-row {
+    min-width: 0;
+  }
+  .ctx-row.wide {
+    grid-column: 1 / -1;
+  }
   .ctx dt {
     color: var(--text-muted);
     font-size: 1.0625rem;
@@ -481,15 +496,31 @@
     break-inside: avoid;
     padding: 0.1rem 0;
   }
-  .ctx-items li::marker { color: var(--text-muted); }
+  .ctx-items li::marker {
+    color: var(--text-muted);
+  }
 
   /* ── Thread ─────────────────────────────────────────── */
-  .thread { display: flex; flex-direction: column; }
-  .turn { display: flex; flex-direction: column; margin-bottom: 0.9rem; }
+  .thread {
+    display: flex;
+    flex-direction: column;
+  }
+  .turn {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 0.9rem;
+  }
 
-  .row { display: flex; margin-bottom: 0.25rem; }
-  .row.his { justify-content: flex-start; }
-  .row.mine { justify-content: flex-end; }
+  .row {
+    display: flex;
+    margin-bottom: 0.25rem;
+  }
+  .row.his {
+    justify-content: flex-start;
+  }
+  .row.mine {
+    justify-content: flex-end;
+  }
 
   .bubble {
     max-width: min(80%, 620px);
@@ -527,19 +558,35 @@
     color: var(--text-muted);
     margin-top: 0.2rem;
   }
-  .meta b { color: var(--text); font-weight: 600; }
-  .meta .hot { color: var(--warn); }
+  .meta b {
+    color: var(--text);
+    font-weight: 600;
+  }
+  .meta .hot {
+    color: var(--warn);
+  }
 
   .attempts {
     margin-top: 0.4rem;
     font-size: 1.0625rem;
     color: var(--text-muted);
   }
-  .attempts summary { cursor: pointer; }
-  .attempts ol { margin: 0.4rem 0 0; padding-left: 1.2rem; }
-  .attempts li { margin-bottom: 0.4rem; }
-  .ok { color: var(--pass); }
-  .rej { color: var(--fail); }
+  .attempts summary {
+    cursor: pointer;
+  }
+  .attempts ol {
+    margin: 0.4rem 0 0;
+    padding-left: 1.2rem;
+  }
+  .attempts li {
+    margin-bottom: 0.4rem;
+  }
+  .ok {
+    color: var(--pass);
+  }
+  .rej {
+    color: var(--fail);
+  }
 
   /* ── Notes from the read spec ───────────────────────── */
   .note {
@@ -549,16 +596,27 @@
     border-radius: 0.35rem;
     background: var(--bg-surface);
   }
-  .note p { margin: 0.15rem 0 0; font-size: 1.0625rem; }
+  .note p {
+    margin: 0.15rem 0 0;
+    font-size: 1.0625rem;
+  }
   .note .lbl {
     font-size: 0.95rem;
     letter-spacing: 0.02em;
     color: var(--text-muted);
   }
-  .note.worked { border-left-color: var(--pass); }
-  .note.call { border-left-color: var(--accent); }
-  .note.defect { border-left-color: var(--fail); }
-  .note.guard { border-left-color: var(--warn); }
+  .note.worked {
+    border-left-color: var(--pass);
+  }
+  .note.call {
+    border-left-color: var(--accent);
+  }
+  .note.defect {
+    border-left-color: var(--fail);
+  }
+  .note.guard {
+    border-left-color: var(--warn);
+  }
 
   /* ── Feedback entries ───────────────────────────────── */
   .entry {
@@ -578,16 +636,27 @@
     font-size: 1.0625rem;
     cursor: pointer;
   }
-  .entry:hover { border-color: var(--accent); }
-  .entry.wrong { border-left-color: var(--fail); }
-  .entry.weak { border-left-color: var(--warn); }
-  .entry.right { border-left-color: var(--pass); }
+  .entry:hover {
+    border-color: var(--accent);
+  }
+  .entry.wrong {
+    border-left-color: var(--fail);
+  }
+  .entry.weak {
+    border-left-color: var(--warn);
+  }
+  .entry.right {
+    border-left-color: var(--pass);
+  }
   .vlabel {
     flex: 0 0 auto;
     font-size: 0.95rem;
     color: var(--text-muted);
   }
-  .etext { min-width: 0; overflow-wrap: anywhere; }
+  .etext {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
 
   .add {
     align-self: flex-start;
@@ -600,10 +669,18 @@
     font-size: 0.95rem;
     cursor: pointer;
   }
-  .add:hover { color: var(--accent); border-color: var(--accent); }
-  .add.whole { margin-bottom: 0.6rem; }
+  .add:hover {
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+  .add.whole {
+    margin-bottom: 0.6rem;
+  }
 
-  .structural { display: flex; flex-direction: column; }
+  .structural {
+    display: flex;
+    flex-direction: column;
+  }
 
   /* ── Turn strip ─────────────────────────────────────── */
   .turnmap {
@@ -629,7 +706,9 @@
     font-size: 0.9rem;
     cursor: pointer;
   }
-  .mark:hover { border-color: var(--accent); }
+  .mark:hover {
+    border-color: var(--accent);
+  }
   .mark.has {
     border-color: var(--accent);
     background: var(--accent-dim);
@@ -638,7 +717,11 @@
   }
 
   @media (max-width: 560px) {
-    .ctx-group { grid-template-columns: minmax(0, 1fr); }
-    .bubble { max-width: 92%; }
+    .ctx-group {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .bubble {
+      max-width: 92%;
+    }
   }
 </style>

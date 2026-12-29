@@ -1,7 +1,7 @@
 <script>
-  import { onMount, untrack } from 'svelte'
-  import ReadConversation from '../components/ReadConversation.svelte'
-  import { copyText, downloadText } from '../lib/format.js'
+  import { onMount, untrack } from 'svelte';
+  import ReadConversation from '../components/ReadConversation.svelte';
+  import { copyText, downloadText } from '../lib/format.js';
 
   // Read a chat agent's recorded conversations, and feed back on
   // them. Two jobs: render a read the way the generated page does,
@@ -13,26 +13,26 @@
   // `read_payload`, which is what keeps this page and the generated
   // one from drifting apart.
 
-  let reads = $state([])
-  let selected = $state('')
+  let reads = $state([]);
+  let selected = $state('');
   /** @type {any} */
-  let detail = $state(null)
-  let loading = $state(false)
+  let detail = $state(null);
+  let loading = $state(false);
   /** @type {string | null} */
-  let error = $state(null)
-  let saving = $state(false)
-  let saveNote = $state('')
+  let error = $state(null);
+  let saving = $state(false);
+  let saveNote = $state('');
 
   // Review shows the apparatus — turn numbers, metrics, guard
   // checks, notes and the annotate affordance. Read strips all of
   // it and leaves the conversations. Default to Review, so the page
   // explains itself when opened.
-  let review = $state(true)
-  let tab = $state('verdicts')
+  let review = $state(true);
+  let tab = $state('verdicts');
 
-  let report = $state('')
-  let ruleChanges = $state([])
-  let evalRows = $state(0)
+  let report = $state('');
+  let ruleChanges = $state([]);
+  let evalRows = $state(0);
 
   // The tab lives in the hash — `#/reads/conv-1` — so one
   // conversation can be linked to, the way the generated page's
@@ -48,42 +48,43 @@
   function hashParts() {
     const [path, query = ''] = window.location.hash
       .replace('#/', '')
-      .split('?')
+      .split('?');
     return {
       tab: path.split('/')[1] ?? '',
       params: new URLSearchParams(query),
-    }
+    };
   }
 
   // Consumed by the first load only, so choosing another read from
   // the dropdown is not dragged back to the linked conversation.
-  let askedConversation = hashParts().params.get('conv') ?? ''
+  let askedConversation = hashParts().params.get('conv') ?? '';
 
   function selectTab(key) {
-    tab = key
+    tab = key;
     const url =
       `#/reads/${key}` +
-      (selected ? `?read=${encodeURIComponent(selected)}` : '')
+      (selected ? `?read=${encodeURIComponent(selected)}` : '');
     if (window.location.hash !== url) {
-      history.replaceState(null, '', url)
+      history.replaceState(null, '', url);
     }
   }
 
-  let entries = $derived(detail?.feedback?.entries ?? [])
-  let golden = $derived(detail?.feedback?.golden ?? [])
+  let entries = $derived(detail?.feedback?.entries ?? []);
+  let golden = $derived(detail?.feedback?.golden ?? []);
 
-  let conversations = $derived(detail?.conversations ?? [])
+  let conversations = $derived(detail?.conversations ?? []);
 
   // Verdicts and Numbers only exist when a `read.yml` supplied
   // them. A folder of raw recordings still opens, on its
   // conversations alone.
   let tabs = $derived.by(() => {
-    if (!detail) return []
+    if (!detail) return [];
     /** @type {{ key: string, label: string, conv?: boolean, count?: number }[]} */
-    const list = []
-    if (detail.verdicts?.length) list.push({ key: 'verdicts', label: 'Verdicts' })
+    const list = [];
+    if (detail.verdicts?.length)
+      list.push({ key: 'verdicts', label: 'Verdicts' });
     if (Object.keys(detail.measures ?? {}).length)
-      list.push({ key: 'numbers', label: 'Numbers' })
+      list.push({ key: 'numbers', label: 'Numbers' });
     // Each conversation's tab carries how many entries it has, so
     // what has been judged shows without opening every one.
     conversations.forEach((c, i) =>
@@ -93,80 +94,78 @@
         conv: true,
         count: entries.filter((e) => e.conversation === c.id).length,
       }),
-    )
-    list.push({ key: 'feedback', label: 'Feedback' })
-    return list
-  })
+    );
+    list.push({ key: 'feedback', label: 'Feedback' });
+    return list;
+  });
 
   // Read mode leaves the conversations and nothing else, so the
   // first pass is the bare chat rather than a page of annotations
   // telling the reader what to think before they have a view.
-  let shownTabs = $derived(review ? tabs : tabs.filter((t) => t.conv))
+  let shownTabs = $derived(review ? tabs : tabs.filter((t) => t.conv));
 
   $effect(() => {
-    const visible = shownTabs
+    const visible = shownTabs;
     if (visible.length && !visible.some((t) => t.key === tab)) {
       // Untracked: `selectTab` reads `selected` to write the URL,
       // and that is not something this effect should re-run on.
-      untrack(() => selectTab(visible[0].key))
+      untrack(() => selectTab(visible[0].key));
     }
-  })
+  });
 
   function entriesFor(conversationId, turn) {
     return entries.filter(
       (e) => e.conversation === conversationId && (e.turn ?? null) === turn,
-    )
+    );
   }
 
   function structuralFor(conversationId) {
     return entries.filter(
       (e) => e.conversation === conversationId && (e.turn ?? null) === null,
-    )
+    );
   }
 
   async function loadReads() {
     try {
-      const r = await fetch('/api/reads')
-      reads = (await r.json()).reads ?? []
+      const r = await fetch('/api/reads');
+      reads = (await r.json()).reads ?? [];
       if (reads.length && !selected) {
-        const asked = hashParts().params.get('read')
-        selected = reads.some((x) => x.path === asked)
-          ? asked
-          : reads[0].path
-        await loadDetail()
+        const asked = hashParts().params.get('read');
+        selected = reads.some((x) => x.path === asked) ? asked : reads[0].path;
+        await loadDetail();
       }
     } catch {
-      error = 'Could not list reads.'
+      error = 'Could not list reads.';
     }
   }
 
   async function loadDetail() {
-    if (!selected) return
-    loading = true
-    error = null
-    saveNote = ''
+    if (!selected) return;
+    loading = true;
+    error = null;
+    saveNote = '';
     try {
       const r = await fetch(
         `/api/reads/detail?path=${encodeURIComponent(selected)}`,
-      )
+      );
       if (!r.ok) {
-        error = (await r.json()).detail ?? 'Could not load that read.'
-        detail = null
-        return
+        error = (await r.json()).detail ?? 'Could not load that read.';
+        detail = null;
+        return;
       }
-      detail = await r.json()
+      detail = await r.json();
       const linked = detail.conversations.findIndex(
         (c) => c.id === askedConversation,
-      )
-      askedConversation = ''
-      const asked = linked >= 0 ? `conv-${linked}` : hashParts().tab
-      selectTab(asked || (detail.verdicts?.length ? 'verdicts' : 'conv-0'))
-      await loadReport()
+      );
+      askedConversation = '';
+      const asked = linked >= 0 ? `conv-${linked}` : hashParts().tab;
+      selectTab(asked || (detail.verdicts?.length ? 'verdicts' : 'conv-0'));
+      await loadReport();
     } catch {
-      error = 'Could not load that read.'
-      detail = null
+      error = 'Could not load that read.';
+      detail = null;
     } finally {
-      loading = false
+      loading = false;
     }
   }
 
@@ -174,12 +173,12 @@
     try {
       const r = await fetch(
         `/api/reads/report?path=${encodeURIComponent(selected)}`,
-      )
-      if (!r.ok) return
-      const body = await r.json()
-      report = body.report
-      ruleChanges = body.rule_changes ?? []
-      evalRows = body.eval_rows ?? 0
+      );
+      if (!r.ok) return;
+      const body = await r.json();
+      report = body.report;
+      ruleChanges = body.rule_changes ?? [];
+      evalRows = body.eval_rows ?? 0;
     } catch {
       // The report is derived; a failure here leaves the
       // transcripts perfectly readable.
@@ -187,8 +186,8 @@
   }
 
   async function saveEntry(entry) {
-    saving = true
-    saveNote = ''
+    saving = true;
+    saveNote = '';
     try {
       const r = await fetch(
         `/api/reads/feedback?path=${encodeURIComponent(selected)}`,
@@ -197,21 +196,21 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ entries: [entry] }),
         },
-      )
-      const body = await r.json()
+      );
+      const body = await r.json();
       if (!r.ok) {
-        saveNote = body.detail ?? 'Could not save.'
-        return
+        saveNote = body.detail ?? 'Could not save.';
+        return;
       }
-      detail = { ...detail, feedback: body.feedback }
-      report = body.report
-      ruleChanges = body.rule_changes ?? []
-      evalRows = body.eval_rows ?? 0
-      saveNote = 'Saved to feedback.yml'
+      detail = { ...detail, feedback: body.feedback };
+      report = body.report;
+      ruleChanges = body.rule_changes ?? [];
+      evalRows = body.eval_rows ?? 0;
+      saveNote = 'Saved to feedback.yml';
     } catch {
-      saveNote = 'Could not save.'
+      saveNote = 'Could not save.';
     } finally {
-      saving = false
+      saving = false;
     }
   }
 
@@ -220,15 +219,15 @@
   // work: merging keys on the turns the incoming entries name, so
   // an empty list names no turn and would leave the entry standing.
   async function deleteEntry(entry) {
-    const turn = entry.turn ?? null
+    const turn = entry.turn ?? null;
     const survivors = entries.filter(
       (e) =>
         e.conversation === entry.conversation &&
         (e.turn ?? null) === turn &&
         e !== entry,
-    )
-    saving = true
-    saveNote = ''
+    );
+    saving = true;
+    saveNote = '';
     try {
       const r = await fetch(
         `/api/reads/feedback?path=${encodeURIComponent(selected)}`,
@@ -240,29 +239,29 @@
             clear: [{ conversation: entry.conversation, turn }],
           }),
         },
-      )
-      const body = await r.json()
+      );
+      const body = await r.json();
       if (!r.ok) {
-        saveNote = body.detail ?? 'Could not delete.'
-        return
+        saveNote = body.detail ?? 'Could not delete.';
+        return;
       }
-      detail = { ...detail, feedback: body.feedback }
-      report = body.report
-      ruleChanges = body.rule_changes ?? []
-      evalRows = body.eval_rows ?? 0
-      saveNote = 'Saved to feedback.yml'
+      detail = { ...detail, feedback: body.feedback };
+      report = body.report;
+      ruleChanges = body.rule_changes ?? [];
+      evalRows = body.eval_rows ?? 0;
+      saveNote = 'Saved to feedback.yml';
     } catch {
-      saveNote = 'Could not delete.'
+      saveNote = 'Could not delete.';
     } finally {
-      saving = false
+      saving = false;
     }
   }
 
   async function toggleGolden(conversationId) {
     const next = golden.includes(conversationId)
       ? golden.filter((g) => g !== conversationId)
-      : [...golden, conversationId]
-    saving = true
+      : [...golden, conversationId];
+    saving = true;
     try {
       const r = await fetch(
         `/api/reads/feedback?path=${encodeURIComponent(selected)}`,
@@ -271,47 +270,43 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ entries: [], golden: next }),
         },
-      )
-      if (!r.ok) return
-      const body = await r.json()
-      detail = { ...detail, feedback: body.feedback }
-      report = body.report
+      );
+      if (!r.ok) return;
+      const body = await r.json();
+      detail = { ...detail, feedback: body.feedback };
+      report = body.report;
     } finally {
-      saving = false
+      saving = false;
     }
   }
 
-  onMount(loadReads)
+  onMount(loadReads);
 </script>
 
 <div class="page">
   <header class="top">
     <div class="picker">
       <label for="read-select">Read</label>
-      <select
-        id="read-select"
-        bind:value={selected}
-        onchange={loadDetail}
-      >
+      <select id="read-select" bind:value={selected} onchange={loadDetail}>
         {#each reads as r (r.path)}
           <option value={r.path}>
-            {r.agent}{r.agent_version === 'unknown' ? '' : ` v${r.agent_version}`} · {r.id}
-            ({r.conversations} conversation{r.conversations === 1 ? '' : 's'}{r.has_feedback ? ', feedback' : ''})
+            {r.agent}{r.agent_version === 'unknown'
+              ? ''
+              : ` v${r.agent_version}`} · {r.id}
+            ({r.conversations} conversation{r.conversations === 1
+              ? ''
+              : 's'}{r.has_feedback ? ', feedback' : ''})
           </option>
         {/each}
       </select>
     </div>
     <div class="modes">
-      <button
-        type="button"
-        class:on={!review}
-        onclick={() => (review = false)}
-      >Read</button>
-      <button
-        type="button"
-        class:on={review}
-        onclick={() => (review = true)}
-      >Review</button>
+      <button type="button" class:on={!review} onclick={() => (review = false)}>
+        Read
+      </button>
+      <button type="button" class:on={review} onclick={() => (review = true)}>
+        Review
+      </button>
     </div>
   </header>
 
@@ -322,8 +317,8 @@
   {:else if !reads.length}
     <p class="muted">
       No reads found. A read is a folder under an agent's
-      <code>docs/reads/</code> holding at least one recording written
-      by <code>ConversationRecorder</code>.
+      <code>docs/reads/</code> holding at least one recording written by
+      <code>ConversationRecorder</code>.
     </p>
   {:else if detail}
     <div class="masthead">
@@ -334,8 +329,8 @@
       {/if}
       {#if !detail.has_read_spec}
         <p class="nospec">
-          No <code>read.yml</code> in this folder, so there are no
-          verdicts or notes. You can still add feedback.
+          No <code>read.yml</code> in this folder, so there are no verdicts or notes.
+          You can still add feedback.
         </p>
       {/if}
       {#if review && detail.caveat}
@@ -355,7 +350,9 @@
             <span
               class="count"
               title="{t.count} feedback {t.count === 1 ? 'entry' : 'entries'}"
-            >{t.count}</span>
+            >
+              {t.count}
+            </span>
           {/if}
         </button>
       {/each}
@@ -427,10 +424,9 @@
             rules not shipped
           </span>
           <span class="spacer"></span>
-          <button
-            type="button"
-            onclick={() => copyText(report)}
-          >Copy report</button>
+          <button type="button" onclick={() => copyText(report)}>
+            Copy report
+          </button>
           <button
             type="button"
             onclick={() =>
@@ -439,7 +435,9 @@
                 report,
                 'text/markdown',
               )}
-          >Download</button>
+          >
+            Download
+          </button>
         </div>
 
         <div class="golden">
@@ -450,7 +448,9 @@
               class="gchip"
               class:on={golden.includes(c.id)}
               onclick={() => toggleGolden(c.id)}
-            >{c.id}</button>
+            >
+              {c.id}
+            </button>
           {/each}
           {#if !golden.length}
             <span class="muted small">
@@ -488,7 +488,11 @@
 </div>
 
 <style>
-  .page { display: flex; flex-direction: column; gap: 1rem; }
+  .page {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
 
   .top {
     display: flex;
@@ -496,8 +500,16 @@
     gap: 1rem;
     flex-wrap: wrap;
   }
-  .picker { display: flex; align-items: center; gap: 0.5rem; min-width: 0; }
-  .picker label { color: var(--text-muted); font-size: 1.0625rem; }
+  .picker {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+  }
+  .picker label {
+    color: var(--text-muted);
+    font-size: 1.0625rem;
+  }
   select {
     background: var(--bg-surface);
     color: var(--text);
@@ -579,7 +591,9 @@
     border-radius: 0.4rem;
     cursor: pointer;
   }
-  .tabs button:hover { color: var(--text-strong); }
+  .tabs button:hover {
+    color: var(--text-strong);
+  }
   .tabs .count {
     margin-left: 0.3rem;
     padding: 0 0.4rem;
@@ -595,7 +609,11 @@
     font-weight: 600;
   }
 
-  .cards { display: flex; flex-direction: column; gap: 0.7rem; }
+  .cards {
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+  }
   .verdict {
     border: 1px solid var(--border);
     border-radius: 0.6rem;
@@ -613,7 +631,10 @@
     font-size: 1.15rem;
     color: var(--text-strong);
   }
-  .verdict p { margin: 0.35rem 0 0; font-size: 1.0625rem; }
+  .verdict p {
+    margin: 0.35rem 0 0;
+    font-size: 1.0625rem;
+  }
   .stamp {
     margin-left: auto;
     border-radius: 999px;
@@ -622,29 +643,59 @@
     background: var(--neutral-bg);
     color: var(--neutral);
   }
-  .stamp.pass { background: var(--pass-bg); color: var(--pass); }
-  .stamp.fail { background: var(--fail-bg); color: var(--fail); }
-  .stamp.new { background: var(--info-bg); color: var(--accent); }
+  .stamp.pass {
+    background: var(--pass-bg);
+    color: var(--pass);
+  }
+  .stamp.fail {
+    background: var(--fail-bg);
+    color: var(--fail);
+  }
+  .stamp.new {
+    background: var(--info-bg);
+    color: var(--accent);
+  }
 
-  .closing { margin-top: 1rem; }
-  .closing p { font-size: 1.0625rem; margin: 0 0 0.9rem; }
+  .closing {
+    margin-top: 1rem;
+  }
+  .closing p {
+    font-size: 1.0625rem;
+    margin: 0 0 0.9rem;
+  }
 
-  .scroller { overflow-x: auto; }
-  table { border-collapse: collapse; width: 100%; }
-  th, td {
+  .scroller {
+    overflow-x: auto;
+  }
+  table {
+    border-collapse: collapse;
+    width: 100%;
+  }
+  th,
+  td {
     text-align: left;
     padding: 0.35rem 0.7rem;
     border-bottom: 1px solid var(--border);
     font-size: 1.0625rem;
   }
-  th { color: var(--text-muted); font-weight: 600; }
-  td.num, th.num {
+  th {
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+  td.num,
+  th.num {
     text-align: right;
     font-family: ui-monospace, 'Cascadia Code', monospace;
   }
-  td.reading { color: var(--text-muted); }
+  td.reading {
+    color: var(--text-muted);
+  }
 
-  .feedback-pane { display: flex; flex-direction: column; gap: 0.8rem; }
+  .feedback-pane {
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+  }
   .summary {
     display: flex;
     align-items: center;
@@ -653,8 +704,12 @@
     font-size: 1.0625rem;
     color: var(--text-muted);
   }
-  .summary b { color: var(--text-strong); }
-  .summary .spacer { flex: 1; }
+  .summary b {
+    color: var(--text-strong);
+  }
+  .summary .spacer {
+    flex: 1;
+  }
   .summary button {
     border: 1px solid var(--border);
     background: transparent;
@@ -665,7 +720,10 @@
     font-size: 1.0625rem;
     cursor: pointer;
   }
-  .summary button:hover { border-color: var(--accent); color: var(--accent); }
+  .summary button:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
 
   .golden {
     display: flex;
@@ -673,7 +731,10 @@
     gap: 0.4rem;
     flex-wrap: wrap;
   }
-  .glabel { color: var(--text-muted); font-size: 1.0625rem; }
+  .glabel {
+    color: var(--text-muted);
+    font-size: 1.0625rem;
+  }
   .gchip {
     border: 1px solid var(--border);
     background: transparent;
@@ -702,9 +763,22 @@
     color: var(--text);
   }
 
-  .muted { color: var(--text-muted); font-size: 1.0625rem; }
-  .small { font-size: 0.95rem; }
-  .error { color: var(--fail); font-size: 1.0625rem; }
-  .savenote { color: var(--pass); font-size: 1.0625rem; }
-  .savenote.bad { color: var(--fail); }
+  .muted {
+    color: var(--text-muted);
+    font-size: 1.0625rem;
+  }
+  .small {
+    font-size: 0.95rem;
+  }
+  .error {
+    color: var(--fail);
+    font-size: 1.0625rem;
+  }
+  .savenote {
+    color: var(--pass);
+    font-size: 1.0625rem;
+  }
+  .savenote.bad {
+    color: var(--fail);
+  }
 </style>

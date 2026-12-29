@@ -13,10 +13,10 @@
 // it has no tokens and no price of its own — the seconds are the
 // whole of what it cost, which is why they are shown and no cost is.
 
-import { test, expect } from '@playwright/test'
-import { stubApi } from './_helpers.js'
+import { test, expect } from '@playwright/test';
+import { stubApi } from './_helpers.js';
 
-const meta = page => page.locator('.bubble.assistant .bubble-tokens')
+const meta = (page) => page.locator('.bubble.assistant .bubble-tokens');
 
 /**
  * Open the Chatter page and send one message.
@@ -24,12 +24,12 @@ const meta = page => page.locator('.bubble.assistant .bubble-tokens')
  * @param metrics The `metrics` object the done frame carries.
  */
 async function sendOneTurn(page, metrics) {
-  await stubApi(page)
+  await stubApi(page);
 
-  await page.route('**/api/chat/start/**', route =>
+  await page.route('**/api/chat/start/**', (route) =>
     route.fulfill({ json: { session_id: 'sess-1', can_open: false } }),
-  )
-  await page.route('**/api/chat/*/stream', route =>
+  );
+  await page.route('**/api/chat/*/stream', (route) =>
     route.fulfill({
       contentType: 'text/event-stream',
       body: [
@@ -38,16 +38,16 @@ async function sendOneTurn(page, metrics) {
         `event: done\ndata: ${JSON.stringify({ metrics })}\n\n`,
       ].join(''),
     }),
-  )
+  );
 
-  await page.goto('/#/chatter')
-  await expect(page.locator('.transcript')).toBeVisible()
+  await page.goto('/#/chatter');
+  await expect(page.locator('.transcript')).toBeVisible();
 
-  await page.locator('.input-row textarea').fill('hola')
-  await page.locator('.input-row textarea').press('Enter')
+  await page.locator('.input-row textarea').fill('hola');
+  await page.locator('.input-row textarea').press('Enter');
   await expect(page.locator('.bubble.assistant .bubble-text')).toHaveText(
     'aquí liado',
-  )
+  );
 }
 
 test('a retried turn says how many and how long', async ({ page }) => {
@@ -57,14 +57,14 @@ test('a retried turn says how many and how long', async ({ page }) => {
     cost_cents: 0.0167856,
     retries: 2,
     retry_duration: 4.5,
-  })
+  });
 
   // 1.9s is the attempt that worked; the 4.5s is the two that did
   // not, and the user waited 6.4s in total.
   await expect(meta(page)).toHaveText(
     '29 tok · 1.9s · $0.000168 · 2 retries (4.5s)',
-  )
-})
+  );
+});
 
 test('one retry is singular', async ({ page }) => {
   await sendOneTurn(page, {
@@ -72,10 +72,10 @@ test('one retry is singular', async ({ page }) => {
     total_duration: 1.9,
     retries: 1,
     retry_duration: 1.0,
-  })
+  });
 
-  await expect(meta(page)).toHaveText('29 tok · 1.9s · 1 retry (1.0s)')
-})
+  await expect(meta(page)).toHaveText('29 tok · 1.9s · 1 retry (1.0s)');
+});
 
 test('a clean turn says nothing about retries', async ({ page }) => {
   await sendOneTurn(page, {
@@ -84,10 +84,10 @@ test('a clean turn says nothing about retries', async ({ page }) => {
     cost_cents: 0.0167856,
     retries: 0,
     retry_duration: 0.0,
-  })
+  });
 
-  await expect(meta(page)).toHaveText('29 tok · 1.9s · $0.000168')
-})
+  await expect(meta(page)).toHaveText('29 tok · 1.9s · $0.000168');
+});
 
 test("the guard's retries are counted with the reply's", async ({ page }) => {
   await sendOneTurn(page, {
@@ -103,8 +103,8 @@ test("the guard's retries are counted with the reply's", async ({ page }) => {
       retry_duration: 3.0,
     },
     total_cost_cents: 0.0313792,
-  })
+  });
 
   // Both halves held the same person up, so they add.
-  await expect(meta(page)).toContainText('3 retries (5.0s)')
-})
+  await expect(meta(page)).toContainText('3 retries (5.0s)');
+});

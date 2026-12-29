@@ -6,10 +6,10 @@
 // owner chose (11th December 2026) to let the description, output
 // and steps fill the column and keep the cap on the inputs alone.
 
-import { test, expect } from '@playwright/test'
-import { stubApi } from './_helpers.js'
+import { test, expect } from '@playwright/test';
+import { stubApi } from './_helpers.js';
 
-const LONG = 'A description that goes on for a while. '.repeat(12)
+const LONG = 'A description that goes on for a while. '.repeat(12);
 
 const AGENT = {
   name: 'store_assistant',
@@ -19,7 +19,7 @@ const AGENT = {
   model: 'gemma4:12b',
   version: '1',
   description: LONG,
-}
+};
 
 const RUN_RESULT = {
   agent: 'StoreAssistant',
@@ -50,36 +50,34 @@ const RUN_RESULT = {
     total_duration: 2.4,
     cost_cents: null,
   },
-}
+};
 
-test.use({ viewport: { width: 1920, height: 1080 } })
+test.use({ viewport: { width: 1920, height: 1080 } });
 
-const width = async locator => (await locator.boundingBox()).width
+const width = async (locator) => (await locator.boundingBox()).width;
 
-test('the description, output and steps fill the column', async ({
-  page,
-}) => {
-  await stubApi(page, { agents: [AGENT] })
-  await page.route('**/api/run/**', route =>
+test('the description, output and steps fill the column', async ({ page }) => {
+  await stubApi(page, { agents: [AGENT] });
+  await page.route('**/api/run/**', (route) =>
     route.fulfill({ json: RUN_RESULT }),
-  )
-  await page.goto('/#/runner')
+  );
+  await page.goto('/#/runner');
 
-  await page.locator('textarea').fill('Any blue mugs?')
-  await page.getByRole('button', { name: 'Run', exact: true }).click()
-  await expect(page.locator('.output-card')).toBeVisible()
+  await page.locator('textarea').fill('Any blue mugs?');
+  await page.getByRole('button', { name: 'Run', exact: true }).click();
+  await expect(page.locator('.output-card')).toBeVisible();
 
-  const full = await width(page.locator('.setup'))
-  expect(full).toBeGreaterThan(1000)
+  const full = await width(page.locator('.setup'));
+  expect(full).toBeGreaterThan(1000);
   for (const block of ['.agent-desc', '.output-card', '.steps-section']) {
-    expect(await width(page.locator(block).first()), block).toBe(full)
+    expect(await width(page.locator(block).first()), block).toBe(full);
   }
-})
+});
 
 test('the inputs stay at 700px', async ({ page }) => {
-  await stubApi(page, { agents: [AGENT] })
-  await page.goto('/#/runner')
+  await stubApi(page, { agents: [AGENT] });
+  await page.goto('/#/runner');
 
-  await expect(page.locator('textarea')).toBeVisible()
-  expect(await width(page.locator('textarea'))).toBeLessThanOrEqual(700)
-})
+  await expect(page.locator('textarea')).toBeVisible();
+  expect(await width(page.locator('textarea'))).toBeLessThanOrEqual(700);
+});

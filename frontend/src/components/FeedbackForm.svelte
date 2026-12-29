@@ -1,6 +1,6 @@
 <script>
-  import { onMount, untrack } from 'svelte'
-  import { on } from 'svelte/events'
+  import { onMount, untrack } from 'svelte';
+  import { on } from 'svelte/events';
 
   // The form that attaches one correction to one turn.
   //
@@ -19,7 +19,7 @@
     onsave = () => {},
     oncancel = () => {},
     ondelete = null,
-  } = $props()
+  } = $props();
 
   // Seeded from the existing entry when editing, otherwise blank
   // with `he_said` taken from the reply itself.
@@ -29,23 +29,23 @@
   // fields, and a re-render must not overwrite it. The caller
   // remounts the form (via `{#key}`) when a different entry is
   // opened, which is what makes that safe.
-  const seed = untrack(() => entry) ?? {}
-  let verdict = $state(seed.verdict ?? 'wrong')
-  let shouldSay = $state(seed.should_say ?? '')
-  let why = $state(seed.why ?? '')
-  let rule = $state(seed.rule ?? '')
-  let landsIn = $state(seed.lands_in ?? '')
-  let shipped = $state(seed.shipped ?? '')
+  const seed = untrack(() => entry) ?? {};
+  let verdict = $state(seed.verdict ?? 'wrong');
+  let shouldSay = $state(seed.should_say ?? '');
+  let why = $state(seed.why ?? '');
+  let rule = $state(seed.rule ?? '');
+  let landsIn = $state(seed.lands_in ?? '');
+  let shipped = $state(seed.shipped ?? '');
 
   // The framework refuses an entry carrying a verdict and nothing
   // else, so the button is disabled rather than letting the save
   // fail on the round trip.
   let sayable = $derived(
     Boolean(shouldSay.trim() || why.trim() || rule.trim()),
-  )
+  );
 
   function save() {
-    if (!sayable) return
+    if (!sayable) return;
     onsave({
       conversation,
       turn,
@@ -56,11 +56,11 @@
       rule: rule.trim(),
       lands_in: landsIn.trim(),
       shipped: shipped.trim(),
-    })
+    });
   }
 
   function copyTheLine() {
-    shouldSay = heSaid
+    shouldSay = heSaid;
   }
 
   // Judging a read is dozens of these in a row, so the form is
@@ -71,20 +71,20 @@
   // The listener is attached here rather than in the markup: it
   // catches keys bubbling up from the fields, and the form itself
   // is never the thing being pressed.
-  let root = $state()
-  let firstField = $state()
+  let root = $state();
+  let firstField = $state();
   onMount(() => {
-    firstField?.focus()
-    return on(root, 'keydown', onkeydown)
-  })
+    firstField?.focus();
+    return on(root, 'keydown', onkeydown);
+  });
 
   function onkeydown(event) {
     if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) {
-      event.preventDefault()
-      save()
+      event.preventDefault();
+      save();
     } else if (event.key === 'Escape') {
-      event.preventDefault()
-      oncancel()
+      event.preventDefault();
+      oncancel();
     }
   }
 </script>
@@ -97,7 +97,9 @@
 >
   <div class="head">
     <span class="where">
-      {conversation}{turn === null ? ' · whole conversation' : ` · turn ${turn}`}
+      {conversation}{turn === null
+        ? ' · whole conversation'
+        : ` · turn ${turn}`}
     </span>
     <div class="verdicts">
       {#each Object.entries(verdictKinds) as [key, label] (key)}
@@ -106,7 +108,9 @@
           class="vbtn {key}"
           class:on={verdict === key}
           onclick={() => (verdict = key)}
-        >{label}</button>
+        >
+          {label}
+        </button>
       {/each}
     </div>
   </div>
@@ -156,10 +160,7 @@
   <div class="row">
     <label class="field grow">
       <span class="lbl">Lands in</span>
-      <input
-        bind:value={landsIn}
-        placeholder="characters/david.yml"
-      />
+      <input bind:value={landsIn} placeholder="characters/david.yml" />
     </label>
     <label class="field">
       <span class="lbl">Shipped</span>
@@ -169,13 +170,13 @@
 
   <div class="actions">
     {#if ondelete}
-      <button type="button" class="danger" onclick={ondelete}>
-        Delete
-      </button>
+      <button type="button" class="danger" onclick={ondelete}> Delete </button>
     {/if}
     <span class="spacer"></span>
     <span class="keys">ctrl+enter saves · esc cancels</span>
-    <button type="button" class="ghost" onclick={() => oncancel()}>Cancel</button>
+    <button type="button" class="ghost" onclick={() => oncancel()}>
+      Cancel
+    </button>
     <button
       type="button"
       class="primary"
@@ -184,7 +185,9 @@
       title={sayable
         ? 'Save this correction'
         : 'Needs a rewrite, a rule, or at least a reason'}
-    >Save</button>
+    >
+      Save
+    </button>
   </div>
 </form>
 
@@ -200,9 +203,15 @@
     flex-direction: column;
     gap: 0.55rem;
   }
-  .form.wrong { border-left-color: var(--fail); }
-  .form.weak  { border-left-color: var(--warn); }
-  .form.right { border-left-color: var(--pass); }
+  .form.wrong {
+    border-left-color: var(--fail);
+  }
+  .form.weak {
+    border-left-color: var(--warn);
+  }
+  .form.right {
+    border-left-color: var(--pass);
+  }
 
   .head {
     display: flex;
@@ -229,9 +238,21 @@
     font-size: 0.95rem;
     cursor: pointer;
   }
-  .vbtn.on.wrong { color: var(--fail); border-color: var(--fail); background: var(--fail-bg); }
-  .vbtn.on.weak  { color: var(--warn); border-color: var(--warn); background: var(--warn-bg); }
-  .vbtn.on.right { color: var(--pass); border-color: var(--pass); background: var(--pass-bg); }
+  .vbtn.on.wrong {
+    color: var(--fail);
+    border-color: var(--fail);
+    background: var(--fail-bg);
+  }
+  .vbtn.on.weak {
+    color: var(--warn);
+    border-color: var(--warn);
+    background: var(--warn-bg);
+  }
+  .vbtn.on.right {
+    color: var(--pass);
+    border-color: var(--pass);
+    background: var(--pass-bg);
+  }
 
   .said {
     background: var(--bg-raised);
@@ -244,9 +265,20 @@
     color: var(--text);
   }
 
-  .field { display: flex; flex-direction: column; gap: 0.2rem; }
-  .field.grow { flex: 1; min-width: 0; }
-  .row { display: flex; gap: 0.6rem; align-items: flex-end; }
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+  .field.grow {
+    flex: 1;
+    min-width: 0;
+  }
+  .row {
+    display: flex;
+    gap: 0.6rem;
+    align-items: flex-end;
+  }
 
   .lbl {
     display: flex;
@@ -285,9 +317,18 @@
     text-decoration: underline;
   }
 
-  .actions { display: flex; align-items: center; gap: 0.45rem; }
-  .spacer { flex: 1; }
-  .keys { font-size: 0.95rem; color: var(--text-muted); }
+  .actions {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+  .spacer {
+    flex: 1;
+  }
+  .keys {
+    font-size: 0.95rem;
+    color: var(--text-muted);
+  }
 
   .actions button {
     border-radius: 0.4rem;
@@ -308,6 +349,11 @@
     opacity: 0.45;
     cursor: not-allowed;
   }
-  .actions .danger { border-color: var(--fail); color: var(--fail); }
-  .actions .ghost { color: var(--text-muted); }
+  .actions .danger {
+    border-color: var(--fail);
+    color: var(--fail);
+  }
+  .actions .ghost {
+    color: var(--text-muted);
+  }
 </style>

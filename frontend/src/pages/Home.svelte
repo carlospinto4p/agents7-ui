@@ -1,45 +1,45 @@
 <script>
-  import { marked } from 'marked'
+  import { marked } from 'marked';
 
-  let html = $state('')
-  let loading = $state(true)
+  let html = $state('');
+  let loading = $state(true);
   /** @type {string | null} */
-  let error = $state(null)
+  let error = $state(null);
   /** @type {HTMLElement | null} */
-  let readmeEl = $state(null)
+  let readmeEl = $state(null);
 
   $effect(() => {
     fetch('/api/readme')
-      .then(r => {
-        if (!r.ok) throw new Error(`HTTP ${r.status}`)
-        return r.text()
+      .then((r) => {
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        return r.text();
       })
-      .then(text => {
-        html = enhanceReadme(marked(text))
-        loading = false
+      .then((text) => {
+        html = enhanceReadme(marked(text));
+        loading = false;
       })
-      .catch(e => {
-        error = e.message
-        loading = false
-      })
-  })
+      .catch((e) => {
+        error = e.message;
+        loading = false;
+      });
+  });
 
   // Delegate clicks on in-README anchor links (the Table of Contents).
   // The app uses hash routing, so we must NOT update location.hash —
   // instead expand the target's collapsed section and scroll to it.
   $effect(() => {
-    const el = readmeEl
-    if (!el) return
-    el.addEventListener('click', onReadmeClick)
-    return () => el.removeEventListener('click', onReadmeClick)
-  })
+    const el = readmeEl;
+    if (!el) return;
+    el.addEventListener('click', onReadmeClick);
+    return () => el.removeEventListener('click', onReadmeClick);
+  });
 
   function slugify(text) {
     return text
       .trim()
       .toLowerCase()
       .replace(/[^\w\s-]/g, '')
-      .replace(/\s/g, '-')
+      .replace(/\s/g, '-');
   }
 
   // Wrap each top-level (`##`) section in a collapsible <details>,
@@ -47,65 +47,63 @@
   // Contents links resolve, and leave everything before the first `##`
   // (title + intro) always visible.
   function enhanceReadme(rawHtml) {
-    const tpl = document.createElement('template')
-    tpl.innerHTML = rawHtml
-    const out = document.createElement('div')
-    const seen = new Map()
+    const tpl = document.createElement('template');
+    tpl.innerHTML = rawHtml;
+    const out = document.createElement('div');
+    const seen = new Map();
 
-    const uid = text => {
-      const base = slugify(text)
+    const uid = (text) => {
+      const base = slugify(text);
       if (!seen.has(base)) {
-        seen.set(base, 0)
-        return base
+        seen.set(base, 0);
+        return base;
       }
-      const n = seen.get(base) + 1
-      seen.set(base, n)
-      return `${base}-${n}`
-    }
+      const n = seen.get(base) + 1;
+      seen.set(base, n);
+      return `${base}-${n}`;
+    };
 
-    let body = null
+    let body = null;
     const nodes = /** @type {HTMLElement[]} */ (
       Array.from(tpl.content.childNodes)
-    )
+    );
     for (const node of nodes) {
-      const isHeading =
-        node.nodeType === 1 && /^H[1-6]$/.test(node.tagName)
+      const isHeading = node.nodeType === 1 && /^H[1-6]$/.test(node.tagName);
       if (node.nodeType === 1 && node.tagName === 'H2') {
-        const details = document.createElement('details')
-        details.className = 'readme-section'
-        details.id = uid(node.textContent)
-        const summary = document.createElement('summary')
-        summary.innerHTML =
-          `<span class="sec-title">${node.innerHTML}</span>`
-        body = document.createElement('div')
-        body.className = 'sec-body'
-        details.append(summary, body)
-        out.appendChild(details)
+        const details = document.createElement('details');
+        details.className = 'readme-section';
+        details.id = uid(node.textContent);
+        const summary = document.createElement('summary');
+        summary.innerHTML = `<span class="sec-title">${node.innerHTML}</span>`;
+        body = document.createElement('div');
+        body.className = 'sec-body';
+        details.append(summary, body);
+        out.appendChild(details);
       } else {
-        if (isHeading) node.id = uid(node.textContent)
-        ;(body ?? out).appendChild(node)
+        if (isHeading) node.id = uid(node.textContent);
+        (body ?? out).appendChild(node);
       }
     }
-    return out.innerHTML
+    return out.innerHTML;
   }
 
   function onReadmeClick(e) {
-    const a = e.target.closest('a[href^="#"]')
-    if (!a || !readmeEl?.contains(a)) return
-    const href = a.getAttribute('href')
-    if (href.startsWith('#/')) return
-    const id = decodeURIComponent(href.slice(1))
-    const target = id && readmeEl.querySelector(`#${CSS.escape(id)}`)
-    if (!target) return
-    e.preventDefault()
+    const a = e.target.closest('a[href^="#"]');
+    if (!a || !readmeEl?.contains(a)) return;
+    const href = a.getAttribute('href');
+    if (href.startsWith('#/')) return;
+    const id = decodeURIComponent(href.slice(1));
+    const target = id && readmeEl.querySelector(`#${CSS.escape(id)}`);
+    if (!target) return;
+    e.preventDefault();
     for (
       let d = target.closest('details');
       d;
       d = d.parentElement?.closest('details') ?? null
     ) {
-      d.open = true
+      d.open = true;
     }
-    target.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 </script>
 
@@ -113,7 +111,10 @@
   <div class="intro-head">
     <h1 class="page-title">Framework</h1>
   </div>
-  <p class="intro-desc">Python library for building LLM-based agents that return structured outputs via Pydantic models.</p>
+  <p class="intro-desc">
+    Python library for building LLM-based agents that return structured outputs
+    via Pydantic models.
+  </p>
 </div>
 
 {#if loading}
@@ -154,7 +155,9 @@
     color: var(--text-muted);
     padding: 2rem 0;
   }
-  .state-msg.error { color: var(--fail); }
+  .state-msg.error {
+    color: var(--fail);
+  }
 
   .readme {
     max-width: 900px;
@@ -233,9 +236,15 @@
   }
 
   /* Paragraphs and inline */
-  .readme :global(p) { margin: 0.65rem 0; }
-  .readme :global(strong) { color: var(--text-strong); }
-  .readme :global(a) { color: var(--accent); }
+  .readme :global(p) {
+    margin: 0.65rem 0;
+  }
+  .readme :global(strong) {
+    color: var(--text-strong);
+  }
+  .readme :global(a) {
+    color: var(--accent);
+  }
   .readme :global(hr) {
     border: none;
     border-top: 1px solid var(--border);
@@ -276,8 +285,12 @@
     padding-left: 1.6rem;
     margin: 0.5rem 0;
   }
-  .readme :global(li) { margin: 0.2rem 0; }
-  .readme :global(li > p) { margin: 0.2rem 0; }
+  .readme :global(li) {
+    margin: 0.2rem 0;
+  }
+  .readme :global(li > p) {
+    margin: 0.2rem 0;
+  }
 
   /* Tables */
   .readme :global(table) {

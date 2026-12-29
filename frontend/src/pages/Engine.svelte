@@ -1,147 +1,145 @@
 <script>
-  import { onMount } from 'svelte'
+  import { onMount } from 'svelte';
 
   /** @type {any} */
-  let data = $state(null)
-  let loading = $state(false)
+  let data = $state(null);
+  let loading = $state(false);
   /** @type {string | null} */
-  let error = $state(null)
-  let busy = $state(new Set())
-  let freeing = $state(false)
-  let pollHandle = null
+  let error = $state(null);
+  let busy = $state(new Set());
+  let freeing = $state(false);
+  let pollHandle = null;
 
-  let sortKey = $state('name')
-  let sortDir = $state('asc')
+  let sortKey = $state('name');
+  let sortDir = $state('asc');
 
-  let anyLoaded = $derived(
-    (data?.models ?? []).some(m => m.loaded)
-  )
+  let anyLoaded = $derived((data?.models ?? []).some((m) => m.loaded));
 
   // `loaded` sorts above `loading` above `idle`.
   function statusRank(m) {
-    if (m.loaded) return 2
-    if (m.loading) return 1
-    return 0
+    if (m.loaded) return 2;
+    if (m.loading) return 1;
+    return 0;
   }
 
   function sortValue(m, key) {
     switch (key) {
       case 'name':
-        return m.name ?? ''
+        return m.name ?? '';
       case 'size':
-        return m.size ?? 0
+        return m.size ?? 0;
       case 'status':
-        return statusRank(m)
+        return statusRank(m);
       case 'vram':
-        return m.size_vram ?? 0
+        return m.size_vram ?? 0;
       default:
-        return ''
+        return '';
     }
   }
 
   let sortedModels = $derived.by(() => {
-    const models = [...(data?.models ?? [])]
-    const dir = sortDir === 'asc' ? 1 : -1
+    const models = [...(data?.models ?? [])];
+    const dir = sortDir === 'asc' ? 1 : -1;
     models.sort((a, b) => {
-      const av = sortValue(a, sortKey)
-      const bv = sortValue(b, sortKey)
+      const av = sortValue(a, sortKey);
+      const bv = sortValue(b, sortKey);
       if (typeof av === 'string') {
-        return av.localeCompare(bv) * dir
+        return av.localeCompare(bv) * dir;
       }
-      return (av - bv) * dir
-    })
-    return models
-  })
+      return (av - bv) * dir;
+    });
+    return models;
+  });
 
   function sortBy(key) {
     if (sortKey === key) {
-      sortDir = sortDir === 'asc' ? 'desc' : 'asc'
+      sortDir = sortDir === 'asc' ? 'desc' : 'asc';
     } else {
-      sortKey = key
-      sortDir = 'asc'
+      sortKey = key;
+      sortDir = 'asc';
     }
   }
 
   function anyLoadingNow() {
-    return (data?.models ?? []).some(m => m.loading)
+    return (data?.models ?? []).some((m) => m.loading);
   }
 
   // Loads run server-side, so a model can be `loading` regardless of
   // which page started it. Poll while any model is loading; stop when
   // none are. Survives navigation: the state is refetched on mount.
   function syncPolling() {
-    const need = anyLoadingNow()
+    const need = anyLoadingNow();
     if (need && pollHandle === null) {
-      pollHandle = setInterval(() => refetch(true), 2000)
+      pollHandle = setInterval(() => refetch(true), 2000);
     } else if (!need && pollHandle !== null) {
-      clearInterval(pollHandle)
-      pollHandle = null
+      clearInterval(pollHandle);
+      pollHandle = null;
     }
   }
 
   async function refetch(silent = false) {
     if (!silent) {
-      loading = true
-      error = null
+      loading = true;
+      error = null;
     }
     try {
-      const res = await fetch('/api/engine/models')
-      if (!res.ok) throw new Error(`HTTP ${res.status}`)
-      data = await res.json()
+      const res = await fetch('/api/engine/models');
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      data = await res.json();
     } catch (e) {
-      if (!silent) error = e.message
+      if (!silent) error = e.message;
     } finally {
-      if (!silent) loading = false
+      if (!silent) loading = false;
     }
-    syncPolling()
+    syncPolling();
   }
 
   async function toggle(m) {
-    if (busy.has(m.name) || m.loading) return
-    busy = new Set(busy).add(m.name)
-    const ep = m.loaded ? 'unload' : 'load'
+    if (busy.has(m.name) || m.loading) return;
+    busy = new Set(busy).add(m.name);
+    const ep = m.loaded ? 'unload' : 'load';
     try {
       const res = await fetch(`/api/engine/${ep}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ name: m.name }),
-      })
-      if (!res.ok) throw new Error(`HTTP ${res.status}`)
-      await refetch()
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      await refetch();
     } catch (e) {
-      error = e.message
+      error = e.message;
     } finally {
-      const next = new Set(busy)
-      next.delete(m.name)
-      busy = next
+      const next = new Set(busy);
+      next.delete(m.name);
+      busy = next;
     }
   }
 
   async function freeAll() {
-    if (freeing) return
-    freeing = true
+    if (freeing) return;
+    freeing = true;
     try {
-      const res = await fetch('/api/engine/unload-all', { method: 'POST' })
-      if (!res.ok) throw new Error(`HTTP ${res.status}`)
-      await refetch()
+      const res = await fetch('/api/engine/unload-all', { method: 'POST' });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      await refetch();
     } catch (e) {
-      error = e.message
+      error = e.message;
     } finally {
-      freeing = false
+      freeing = false;
     }
   }
 
   onMount(() => {
-    refetch()
+    refetch();
     return () => {
-      if (pollHandle !== null) clearInterval(pollHandle)
-    }
-  })
+      if (pollHandle !== null) clearInterval(pollHandle);
+    };
+  });
 
   function fmtSize(bytes) {
-    if (!bytes) return '—'
-    const gb = bytes / 1e9
-    return gb >= 1 ? `${gb.toFixed(1)} GB` : `${(bytes / 1e6).toFixed(0)} MB`
+    if (!bytes) return '—';
+    const gb = bytes / 1e9;
+    return gb >= 1 ? `${gb.toFixed(1)} GB` : `${(bytes / 1e6).toFixed(0)} MB`;
   }
 </script>
 
@@ -149,7 +147,11 @@
   <div class="page-header">
     <div>
       <h2>Engine</h2>
-      <p class="intro-desc"><strong>Loaded</strong>: in VRAM, responds without delay. <strong>Idle</strong>: installed but not in memory, loads on the next request.</p>
+      <p class="intro-desc">
+        <strong>Loaded</strong>: in VRAM, responds without delay.
+        <strong>Idle</strong>: installed but not in memory, loads on the next
+        request.
+      </p>
     </div>
     <div class="header-actions">
       {#if anyLoaded}
@@ -179,17 +181,41 @@
       <table>
         <thead>
           <tr>
-            <th class="sortable" class:active={sortKey === 'name'} onclick={() => sortBy('name')}>
-              Name<span class="arrow">{sortKey === 'name' ? (sortDir === 'asc' ? '▲' : '▼') : ''}</span>
+            <th
+              class="sortable"
+              class:active={sortKey === 'name'}
+              onclick={() => sortBy('name')}
+            >
+              Name<span class="arrow">
+                {sortKey === 'name' ? (sortDir === 'asc' ? '▲' : '▼') : ''}
+              </span>
             </th>
-            <th class="sortable" class:active={sortKey === 'size'} onclick={() => sortBy('size')}>
-              Size<span class="arrow">{sortKey === 'size' ? (sortDir === 'asc' ? '▲' : '▼') : ''}</span>
+            <th
+              class="sortable"
+              class:active={sortKey === 'size'}
+              onclick={() => sortBy('size')}
+            >
+              Size<span class="arrow">
+                {sortKey === 'size' ? (sortDir === 'asc' ? '▲' : '▼') : ''}
+              </span>
             </th>
-            <th class="sortable" class:active={sortKey === 'status'} onclick={() => sortBy('status')}>
-              Status<span class="arrow">{sortKey === 'status' ? (sortDir === 'asc' ? '▲' : '▼') : ''}</span>
+            <th
+              class="sortable"
+              class:active={sortKey === 'status'}
+              onclick={() => sortBy('status')}
+            >
+              Status<span class="arrow">
+                {sortKey === 'status' ? (sortDir === 'asc' ? '▲' : '▼') : ''}
+              </span>
             </th>
-            <th class="sortable" class:active={sortKey === 'vram'} onclick={() => sortBy('vram')}>
-              VRAM<span class="arrow">{sortKey === 'vram' ? (sortDir === 'asc' ? '▲' : '▼') : ''}</span>
+            <th
+              class="sortable"
+              class:active={sortKey === 'vram'}
+              onclick={() => sortBy('vram')}
+            >
+              VRAM<span class="arrow">
+                {sortKey === 'vram' ? (sortDir === 'asc' ? '▲' : '▼') : ''}
+              </span>
             </th>
             <th></th>
           </tr>
@@ -203,7 +229,9 @@
                 {#if m.loaded}
                   <span class="badge green">loaded</span>
                 {:else if m.loading}
-                  <span class="badge warn"><span class="spinner"></span> loading</span>
+                  <span class="badge warn">
+                    <span class="spinner"></span> loading
+                  </span>
                 {:else}
                   <span class="badge grey">idle</span>
                 {/if}
@@ -237,7 +265,10 @@
 </div>
 
 <style>
-  .engine-page { max-width: 820px; margin: 0 auto; }
+  .engine-page {
+    max-width: 820px;
+    margin: 0 auto;
+  }
 
   .page-header {
     display: flex;
@@ -245,7 +276,10 @@
     gap: 1rem;
     margin-bottom: 1.5rem;
   }
-  .page-header h2 { margin: 0 0 0.35rem; color: var(--text-strong); }
+  .page-header h2 {
+    margin: 0 0 0.35rem;
+    color: var(--text-strong);
+  }
   .intro-desc {
     color: var(--text-muted);
     font-size: 1.0625rem;
@@ -268,8 +302,13 @@
     cursor: pointer;
     font-size: 1.0625rem;
   }
-  button:disabled { opacity: 0.4; cursor: not-allowed; }
-  button:hover:not(:disabled) { background: var(--bg-raised); }
+  button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+  button:hover:not(:disabled) {
+    background: var(--bg-raised);
+  }
 
   .act {
     padding: 0.2rem 0.7rem;
@@ -297,14 +336,18 @@
     font-weight: 600;
     color: var(--text-strong);
   }
-  .count { color: var(--text-muted); font-weight: 400; }
+  .count {
+    color: var(--text-muted);
+    font-weight: 400;
+  }
 
   table {
     width: 100%;
     border-collapse: collapse;
     font-size: 1.0625rem;
   }
-  th, td {
+  th,
+  td {
     padding: 0.5rem 0.75rem;
     text-align: left;
     border-bottom: 1px solid var(--border);
@@ -323,17 +366,26 @@
     user-select: none;
     white-space: nowrap;
   }
-  th.sortable:hover { color: var(--text); }
-  th.active { color: var(--text); }
+  th.sortable:hover {
+    color: var(--text);
+  }
+  th.active {
+    color: var(--text);
+  }
   .arrow {
     display: inline-block;
     width: 1em;
     margin-left: 0.15em;
     font-size: 0.85em;
   }
-  tr.loaded { background: rgba(63, 201, 126, 0.06); }
+  tr.loaded {
+    background: rgba(63, 201, 126, 0.06);
+  }
 
-  .mono { font-family: monospace; font-size: 1.0625rem; }
+  .mono {
+    font-family: monospace;
+    font-size: 1.0625rem;
+  }
 
   .badge {
     display: inline-block;
@@ -342,9 +394,18 @@
     font-size: 1.0625rem;
     font-weight: 500;
   }
-  .badge.green { background: var(--pass-bg); color: var(--pass); }
-  .badge.grey  { background: var(--neutral-bg); color: var(--neutral); }
-  .badge.warn  { background: var(--warn-bg); color: var(--warn); }
+  .badge.green {
+    background: var(--pass-bg);
+    color: var(--pass);
+  }
+  .badge.grey {
+    background: var(--neutral-bg);
+    color: var(--neutral);
+  }
+  .badge.warn {
+    background: var(--warn-bg);
+    color: var(--warn);
+  }
 
   .spinner {
     display: inline-block;
@@ -357,10 +418,18 @@
     animation: spin 0.6s linear infinite;
   }
   @keyframes spin {
-    to { transform: rotate(360deg); }
+    to {
+      transform: rotate(360deg);
+    }
   }
 
-  .msg { padding: 0.5rem 0; }
-  .error { color: var(--fail); }
-  .muted { color: var(--text-muted); }
+  .msg {
+    padding: 0.5rem 0;
+  }
+  .error {
+    color: var(--fail);
+  }
+  .muted {
+    color: var(--text-muted);
+  }
 </style>

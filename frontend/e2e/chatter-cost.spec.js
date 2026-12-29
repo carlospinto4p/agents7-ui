@@ -15,14 +15,14 @@
 //
 // The figures below are those of a real guarded turn against DeepSeek.
 
-import { test, expect } from '@playwright/test'
-import { stubApi } from './_helpers.js'
+import { test, expect } from '@playwright/test';
+import { stubApi } from './_helpers.js';
 
-const CHATTER_COST = 0.0167856
-const GUARD_COST = 0.0145936
-const TURN_COST = CHATTER_COST + GUARD_COST
+const CHATTER_COST = 0.0167856;
+const GUARD_COST = 0.0145936;
+const TURN_COST = CHATTER_COST + GUARD_COST;
 
-const meta = page => page.locator('.bubble.assistant .bubble-tokens')
+const meta = (page) => page.locator('.bubble.assistant .bubble-tokens');
 
 /**
  * Open the Chatter page and send one message.
@@ -30,12 +30,12 @@ const meta = page => page.locator('.bubble.assistant .bubble-tokens')
  * @param metrics The `metrics` object the done frame carries.
  */
 async function sendOneTurn(page, metrics) {
-  await stubApi(page)
+  await stubApi(page);
 
-  await page.route('**/api/chat/start/**', route =>
+  await page.route('**/api/chat/start/**', (route) =>
     route.fulfill({ json: { session_id: 'sess-1', can_open: false } }),
-  )
-  await page.route('**/api/chat/*/stream', route =>
+  );
+  await page.route('**/api/chat/*/stream', (route) =>
     route.fulfill({
       contentType: 'text/event-stream',
       body: [
@@ -44,16 +44,16 @@ async function sendOneTurn(page, metrics) {
         `event: done\ndata: ${JSON.stringify({ metrics })}\n\n`,
       ].join(''),
     }),
-  )
+  );
 
-  await page.goto('/#/chatter')
-  await expect(page.locator('.transcript')).toBeVisible()
+  await page.goto('/#/chatter');
+  await expect(page.locator('.transcript')).toBeVisible();
 
-  await page.locator('.input-row textarea').fill('hola')
-  await page.locator('.input-row textarea').press('Enter')
+  await page.locator('.input-row textarea').fill('hola');
+  await page.locator('.input-row textarea').press('Enter');
   await expect(page.locator('.bubble.assistant .bubble-text')).toHaveText(
     'aquí liado',
-  )
+  );
 }
 
 test('a guarded turn shows both halves and the total', async ({ page }) => {
@@ -64,37 +64,37 @@ test('a guarded turn shows both halves and the total', async ({ page }) => {
     cost_cents: CHATTER_COST,
     guard: { calls: 1, cost_cents: GUARD_COST },
     total_cost_cents: TURN_COST,
-  })
+  });
 
   // The guard is about half the bill, so hiding it halved the price.
   await expect(meta(page)).toHaveText(
     '29 tok · 1.9s · $0.000168 + guard $0.000146 = $0.000314',
-  )
-})
+  );
+});
 
 test('a small cost is not rounded away to zero', async ({ page }) => {
   await sendOneTurn(page, {
     tokens: 12,
     total_duration: 0.8,
     cost_cents: 0.0045,
-  })
+  });
 
   // The old formatter rendered this exact turn as "$0.0000".
   // Asserted on the whole line, because "$0.000045" contains
   // "$0.0000" as a substring — a `not.toContainText` here passes
   // for the wrong reason and would not have caught the bug.
-  await expect(meta(page)).toHaveText('12 tok · 0.8s · $0.000045')
-})
+  await expect(meta(page)).toHaveText('12 tok · 0.8s · $0.000045');
+});
 
 test('an unguarded turn shows one cost and no total', async ({ page }) => {
   await sendOneTurn(page, {
     tokens: 12,
     total_duration: 0.8,
     cost_cents: 1.0,
-  })
+  });
 
-  await expect(meta(page)).toHaveText('12 tok · 0.8s · $0.01')
-})
+  await expect(meta(page)).toHaveText('12 tok · 0.8s · $0.01');
+});
 
 test('a local model reports no cost and the line omits it', async ({
   page,
@@ -103,10 +103,10 @@ test('a local model reports no cost and the line omits it', async ({
     tokens: 12,
     total_duration: 0.8,
     cost_cents: null,
-  })
+  });
 
   // Ollama is free, so there is no price to show — and a missing
   // price must never render as $0.00, which reads as measured.
-  await expect(meta(page)).toHaveText('12 tok · 0.8s')
-  await expect(meta(page)).not.toContainText('$')
-})
+  await expect(meta(page)).toHaveText('12 tok · 0.8s');
+  await expect(meta(page)).not.toContainText('$');
+});
