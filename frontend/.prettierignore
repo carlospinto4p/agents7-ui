@@ -1,0 +1,9 @@
+# Built or generated, or not frontend code.
+.svelte-kit/
+build/
+coverage/
+dist/
+playwright-report/
+src-tauri/
+static/
+test-results/

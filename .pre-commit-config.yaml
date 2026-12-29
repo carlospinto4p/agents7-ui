@@ -70,3 +70,12 @@ repos:
         entry: ./frontend/node_modules/.bin/oxlint -c frontend/.oxlintrc.json
         language: system
         files: '^frontend/.*\.(ts|js|mjs|svelte)$'
+  - repo: local
+    hooks:
+      # Needs `corepack pnpm -C frontend install` once per checkout. The ignore
+      # file is named so that `.gitignore` never hides a tracked file.
+      - id: prettier
+        name: prettier (frontend)
+        entry: ./frontend/node_modules/.bin/prettier --write --ignore-path frontend/.prettierignore
+        language: system
+        files: '^frontend/.*\.(ts|js|mjs|cjs|svelte|css|html)$'
