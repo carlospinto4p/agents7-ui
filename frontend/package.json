@@ -8,11 +8,13 @@
     "build": "vite build",
     "preview": "vite preview",
     "check": "svelte-check --tsconfig ./jsconfig.json",
+    "lint": "oxlint",
     "test:e2e": "playwright test"
   },
   "devDependencies": {
     "@playwright/test": "^1.61.1",
     "@sveltejs/vite-plugin-svelte": "^4.0.0",
+    "oxlint": "^1.100.0",
     "svelte": "^5.0.0",
     "svelte-check": "^4.8.2",
     "typescript": "~6.0.3",

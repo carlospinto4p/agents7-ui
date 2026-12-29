@@ -1,0 +1,25 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  // Only `correctness`: code that is likely wrong, whatever its style.
+  // `error`, because oxlint passes when it finds only warnings.
+  "categories": { "correctness": "error" },
+  "rules": {
+    // Naming a value in an `$effect`, to run it again when the value
+    // changes, is normal in Svelte.
+    "no-unused-expressions": "off",
+    // These flagged only harmless code.
+    "no-control-regex": "off",
+    "unicorn/no-new-array": "off",
+    "unicorn/no-useless-fallback-in-spread": "off",
+    "unicorn/no-useless-spread": "off",
+    // A name that starts with `_` is unused on purpose.
+    "no-unused-vars": [
+      "error",
+      {
+        "argsIgnorePattern": "^_",
+        "varsIgnorePattern": "^_",
+        "caughtErrorsIgnorePattern": "^_"
+      }
+    ]
+  }
+}

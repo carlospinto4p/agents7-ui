@@ -2,6 +2,13 @@
 ## Changelog - agents7 UI
 
 
+### v0.54.11 - 29th December 2026
+
+- Added an `oxlint` pre-commit check. A commit is refused when it
+  finds code that is likely wrong in the frontend files it changes.
+  `corepack pnpm -C frontend run lint` checks every file.
+
+
 ### v0.54.10 - 29th December 2026
 
 - Added a `svelte-check` pre-commit check. A commit that changes the
