@@ -23,11 +23,13 @@
     placeholder = 'Type a message… (Enter to send, Shift+Enter for newline)',
   } = $props()
 
+  /** @type {string | null} */
   let sessionId = $state(null)
   let messages  = $state([])   // [{ role, text, tokens? }]
   let input     = $state('')
   let sending   = $state(false)
   let starting  = $state(false)
+  /** @type {string | null} */
   let chatError = $state(null)
   // Whether this agent's config lets it speak first. Reported by the
   // start response; false for every agent that was never given an

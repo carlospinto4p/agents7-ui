@@ -6,7 +6,9 @@
   let allAgents = $state([])
   let agents    = $derived(allAgents.filter(a => CHATTER_TYPES.has(a.agent_type)))
   let agentName = $state('')
+  /** @type {string | null} */
   let loadError = $state(null)
+  /** @type {any} */
   let chatPanel = $state(null)
 
   let selectedAgent = $derived(
@@ -32,6 +34,11 @@
   let needsModel = $derived(
     !!ovProvider && !ovModel && !providerInfo?.model
   )
+
+  // Per-agent detail: its context parameters, and the persona and
+  // scene for the blurb.
+  /** @type {any} */
+  let detail  = $state(null)
 
   // Per-conversation context — the values an agent declares under
   // `context_params` and expects the caller to supply (the other person's nickname,
@@ -83,8 +90,6 @@
     }
   }
 
-  // Per-agent detail (persona / scene / system prompt) for the blurb.
-  let detail  = $state(null)
   let persona = $derived(detail?.persona ?? null)
   let scene   = $derived(detail?.scene ?? null)
   let personaFacts = $derived.by(() => {

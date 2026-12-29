@@ -27,7 +27,9 @@
   // Which turn currently has the form open. `null` is closed;
   // `'structural'` is the whole-conversation note, which anchors to
   // no line and is the most valuable kind of feedback there is.
+  /** @type {string | number | null} */
   let editing = $state(null)
+  /** @type {any} */
   let editingEntry = $state(null)
 
   function open(key, entry = null) {

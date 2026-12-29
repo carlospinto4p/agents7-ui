@@ -15,8 +15,10 @@
 
   let reads = $state([])
   let selected = $state('')
+  /** @type {any} */
   let detail = $state(null)
   let loading = $state(false)
+  /** @type {string | null} */
   let error = $state(null)
   let saving = $state(false)
   let saveNote = $state('')
@@ -77,6 +79,7 @@
   // conversations alone.
   let tabs = $derived.by(() => {
     if (!detail) return []
+    /** @type {{ key: string, label: string, conv?: boolean, count?: number }[]} */
     const list = []
     if (detail.verdicts?.length) list.push({ key: 'verdicts', label: 'Verdicts' })
     if (Object.keys(detail.measures ?? {}).length)

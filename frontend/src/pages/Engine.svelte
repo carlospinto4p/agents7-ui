@@ -1,8 +1,10 @@
 <script>
   import { onMount } from 'svelte'
 
+  /** @type {any} */
   let data = $state(null)
   let loading = $state(false)
+  /** @type {string | null} */
   let error = $state(null)
   let busy = $state(new Set())
   let freeing = $state(false)

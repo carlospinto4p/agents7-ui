@@ -7,7 +7,9 @@
   // correct as new agent classes are added to the framework.
   let classes = $state([])
   let loading = $state(true)
+  /** @type {string | null} */
   let error = $state(null)
+  /** @type {string | null} */
   let selectedName = $state(null)
 
   // ── Layout constants (left→right tidy tree) ────────────────

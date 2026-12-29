@@ -2,6 +2,15 @@
 ## Changelog - agents7 UI
 
 
+### v0.54.10 - 29th December 2026
+
+- Added a `svelte-check` pre-commit check. A commit that changes the
+  frontend is refused when its types have errors. It needs
+  `corepack pnpm -C frontend install` once per checkout.
+- Annotated the frontend's variables that start empty and are filled
+  from the API, so that the check passes. The pages work as before.
+
+
 ### v0.54.9 - 28th December 2026
 
 - Rotated changelog: archived 3 entries to `changelog/2026.md`.

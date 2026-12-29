@@ -3,8 +3,10 @@
 
   let agents = $state([])
   let selectedAgent = $state('')
+  /** @type {any} */
   let result = $state(null)
   let loading = $state(false)
+  /** @type {string | null} */
   let error = $state(null)
 
   let selectedSummary = $derived(

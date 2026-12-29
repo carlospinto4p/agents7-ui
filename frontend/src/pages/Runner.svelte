@@ -13,6 +13,7 @@
   // ── Shared state ─────────────────────────────────────────
   let agents     = $state([])
   let agentName  = $state('')
+  /** @type {string | null} */
   let loadError  = $state(null)
   let tab        = $state('single')
   let historyOpen = $state(false)
@@ -41,12 +42,16 @@
   })
 
   // ── Single runner ─────────────────────────────────────────
+  /** @type {any} */
   let agentDetail   = $state(null)
   let fieldValues   = $state({})
   let singleRunning   = $state(false)
+  /** @type {any} */
   let singleResult    = $state(null)
+  /** @type {string | null} */
   let singleError     = $state(null)
   let elapsedSingle   = $state(0)
+  /** @type {number | null} */
   let singleDuration  = $state(null)
   let singleStepsOpen = $state([])
 
@@ -278,6 +283,7 @@
   let running      = $state(false)
   let results      = $state([])
   let elapsedBatch = $state(0)
+  /** @type {number | null} */
   let batchDuration = $state(null)
 
   $effect(() => {
@@ -370,7 +376,10 @@
     const file = e.target.files?.[0]
     if (!file) return
     const reader = new FileReader()
-    reader.onload = ev => { jsonlText = ev.target.result ?? '' }
+    // `readAsText` always gives a string.
+    reader.onload = () => {
+      jsonlText = /** @type {string} */ (reader.result ?? '')
+    }
     reader.readAsText(file)
     e.target.value = ''
   }

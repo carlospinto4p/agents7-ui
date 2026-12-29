@@ -51,8 +51,10 @@ uv run --project backend pytest backend/tests/ -v
 uv sync --project infra
 uv run --project infra pytest infra/tests/ -v
 
-# Frontend: install, build, browser tests (Playwright, API stubbed)
+# Frontend: install, check types, build, browser tests (Playwright,
+# API stubbed)
 corepack pnpm --dir frontend install
+corepack pnpm --dir frontend run check
 corepack pnpm --dir frontend run build
 corepack pnpm --dir frontend run test:e2e
 ```

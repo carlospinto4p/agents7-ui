@@ -2,4 +2,7 @@ import { mount } from 'svelte'
 import './app.css'
 import App from './App.svelte'
 
-mount(App, { target: document.getElementById('app') })
+const target = /** @type {HTMLElement} */ (
+  document.getElementById('app')
+)
+mount(App, { target })

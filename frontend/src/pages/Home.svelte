@@ -3,7 +3,9 @@
 
   let html = $state('')
   let loading = $state(true)
+  /** @type {string | null} */
   let error = $state(null)
+  /** @type {HTMLElement | null} */
   let readmeEl = $state(null)
 
   $effect(() => {
@@ -62,7 +64,10 @@
     }
 
     let body = null
-    for (const node of Array.from(tpl.content.childNodes)) {
+    const nodes = /** @type {HTMLElement[]} */ (
+      Array.from(tpl.content.childNodes)
+    )
+    for (const node of nodes) {
       const isHeading =
         node.nodeType === 1 && /^H[1-6]$/.test(node.tagName)
       if (node.nodeType === 1 && node.tagName === 'H2') {
@@ -96,7 +101,7 @@
     for (
       let d = target.closest('details');
       d;
-      d = d.parentElement?.closest('details')
+      d = d.parentElement?.closest('details') ?? null
     ) {
       d.open = true
     }

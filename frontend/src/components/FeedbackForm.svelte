@@ -175,7 +175,7 @@
     {/if}
     <span class="spacer"></span>
     <span class="keys">ctrl+enter saves · esc cancels</span>
-    <button type="button" class="ghost" onclick={oncancel}>Cancel</button>
+    <button type="button" class="ghost" onclick={() => oncancel()}>Cancel</button>
     <button
       type="button"
       class="primary"

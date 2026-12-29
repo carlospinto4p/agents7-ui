@@ -14,7 +14,9 @@
 
   let agents       = $state([])
   let loading      = $state(true)
+  /** @type {string | null} */
   let error        = $state(null)
+  /** @type {any} */
   let selected     = $state(null)
   let detailLoading = $state(false)
 
@@ -28,9 +30,12 @@
   let runnerValues  = $state({})
   let runnerText    = $state('')
   let runnerRunning  = $state(false)
+  /** @type {any} */
   let runnerResult   = $state(null)
+  /** @type {string | null} */
   let runnerError    = $state(null)
   let elapsedRunner  = $state(0)
+  /** @type {number | null} */
   let runnerDuration = $state(null)
   let stepsOpen      = $state([])
 
@@ -69,6 +74,7 @@
     grouped.integration_test.length
   )
 
+  /** @type {any} */
   let catalogChat = $state(null)
 
   // Chatter-family agents run through the stateful chat API, not the
@@ -287,9 +293,10 @@
       persona ? { key: 'persona', label: 'Persona' } : null,
       scene ? { key: 'scene', label: 'Scene' } : null,
       guard ? { key: 'guard', label: 'Guard' } : null,
-    ].filter(Boolean)
+    ].filter(t => t !== null)
   )
 
+  /** @type {string | null} */
   let characterTab = $state(null)
 
   // Derived rather than reset in an effect: selecting another agent
@@ -1172,6 +1179,7 @@
     line-height: 1.45;
     display: -webkit-box;
     -webkit-line-clamp: 3;
+    line-clamp: 3;
     -webkit-box-orient: vertical;
     overflow: hidden;
   }

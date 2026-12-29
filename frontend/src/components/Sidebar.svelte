@@ -245,7 +245,7 @@
       <span class="pill-label">Ollama</span>
     </div>
     {#if ollamaStatus === 'down' && canStart}
-      <button class="start-btn" onclick={onstart} disabled={starting}>
+      <button class="start-btn" onclick={() => onstart()} disabled={starting}>
         {starting ? 'Starting…' : 'Start'}
       </button>
     {/if}
