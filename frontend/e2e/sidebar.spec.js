@@ -19,10 +19,10 @@ test.beforeEach(async ({ page }) => {
 const sidebar = (page) => page.locator('aside.sidebar');
 const handle = (page) => page.getByRole('button', { name: 'Resize sidebar' });
 
-async function widthOf(page) {
-  const box = await sidebar(page).boundingBox();
-  return box.width;
-}
+// The layout width: a bounding box is off by a fraction of a pixel while
+// the drawer slides in.
+const widthOf = (page) =>
+  sidebar(page).evaluate((el) => /** @type {HTMLElement} */ (el).offsetWidth);
 
 async function dragHandle(page, dx) {
   const box = await handle(page).boundingBox();

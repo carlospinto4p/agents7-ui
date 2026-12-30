@@ -12,6 +12,13 @@
   replaces `frontend/src-tauri/icons/`, the sidebar's mark and
   `frontend/public/favicon.svg`. (LOW, S)
 
+- [ ] **A page test once found an empty page.** `chatter-save-read.spec.js`,
+  "saving sends the names typed", waited 5 seconds for the transcript and
+  the page had drawn nothing, on 30th December 2026. The cause is not
+  known: 354 repeats of the chat tests and two more full runs did not show
+  it. If it returns, run with `--trace=retain-on-failure` and read the
+  trace. (LOW, S)
+
 ### 2026.11.23
 
 - [ ] **Host the backend on AWS so the phone reaches it away from
