@@ -1,7 +1,5 @@
 .git
-frontend/node_modules
-frontend/.svelte-kit
-frontend/src-tauri
+frontend
 backend/.venv
 logs
 catalog

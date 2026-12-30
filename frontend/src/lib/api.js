@@ -1,7 +1,4 @@
-import { invoke, isTauri } from '@tauri-apps/api/core';
-
-/** Whether the page runs in the desktop app and not in a browser. */
-export const inApp = isTauri();
+import { invoke } from '@tauri-apps/api/core';
 
 /** @type {Promise<{ url: string, key: string }> | null} */
 let backend = null;
@@ -9,15 +6,13 @@ let backend = null;
 /**
  * `fetch` for the backend's addresses, such as `/api/catalog`.
  *
- * In a browser the backend answers at the page's own address. The desktop
- * app starts one of its own (`src-tauri/src/backend.rs`), on a port and
+ * The app starts the backend (`src-tauri/src/backend.rs`), on a port and
  * with a key that change each time.
  *
  * @param {string} path
  * @param {RequestInit} [init]
  */
 export async function apiFetch(path, init = {}) {
-  if (!inApp) return fetch(path, init);
   backend ??= invoke('backend');
   try {
     const { url, key } = await backend;

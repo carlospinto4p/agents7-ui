@@ -431,11 +431,7 @@
           <button
             type="button"
             onclick={() =>
-              downloadText(
-                `${detail.read_id || 'feedback'}.md`,
-                report,
-                'text/markdown',
-              )}
+              downloadText(`${detail.read_id || 'feedback'}.md`, report)}
           >
             Download
           </button>

@@ -10,8 +10,5 @@ export default defineConfig({
     port: 5186,
     strictPort: true,
     watch: { ignored: ['**/src-tauri/**'] },
-    proxy: {
-      '/api': 'http://localhost:8002',
-    },
   },
 });

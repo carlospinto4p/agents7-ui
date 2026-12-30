@@ -1257,7 +1257,7 @@
     color: var(--text-muted);
   }
 
-  /* On a phone the label takes its own row, and the badge, timing and
+  /* In a narrow window the label takes its own row, and the badge, timing and
      buttons wrap below it rather than squeezing beside it. */
   @media (max-width: 640px) {
     .output-card-header {

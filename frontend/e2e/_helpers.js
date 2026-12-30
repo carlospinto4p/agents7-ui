@@ -18,8 +18,42 @@ export const AGENT = {
   description: 'An agent used by the e2e suite.',
 };
 
+/** Where the stubbed app says its backend is. */
+export const BACKEND = 'http://127.0.0.1:59999';
+
 /**
- * Stub every /api boundary the app calls.
+ * Stand in for the app. `answers` maps a command to what it returns; an
+ * `Error` makes it fail. The calls are kept in `window.calls`.
+ */
+export async function stubApp(page, answers = {}) {
+  const all = {
+    backend: { url: BACKEND, key: 'test-key' },
+    agents_folder: null,
+    choose_agents_folder: false,
+    save_text: true,
+    ...answers,
+  };
+  const plain = Object.fromEntries(
+    Object.entries(all).map(([name, answer]) => [
+      name,
+      answer instanceof Error ? { fails: answer.message } : { answer },
+    ]),
+  );
+  await page.addInitScript((commands) => {
+    const w = /** @type {any} */ (window);
+    w.calls = [];
+    w.__TAURI_INTERNALS__ = {
+      invoke: async (name, args) => {
+        w.calls.push([name, args]);
+        if (commands[name].fails) throw commands[name].fails;
+        return commands[name].answer;
+      },
+    };
+  }, plain);
+}
+
+/**
+ * Stand in for the app and stub every /api boundary the page calls.
  *
  * @param page      Playwright page.
  * @param overrides `agents`, `providers`, `models`, `detail` to vary
@@ -33,6 +67,8 @@ export async function stubApi(page, overrides = {}) {
     models = [],
     detail = { persona: null, scene: null },
   } = overrides;
+
+  await stubApp(page);
 
   // Catch-all first — anything not explicitly stubbed below (chat
   // session start/delete, eval, ...) gets an empty 200 rather than

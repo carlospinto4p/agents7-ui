@@ -622,7 +622,7 @@
     margin: auto;
   }
 
-  /* Phone: the agent's details above the chat already fill the
+  /* Narrow window: the agent's details above the chat already fill the
      screen, so a fixed-height page would squash the chat to nothing.
      The page scrolls instead, and the chat takes a screen of its own
      below the details. The selects shrink to the screen's width. */
@@ -646,7 +646,7 @@
     .panel-wrap,
     .transcript-placeholder {
       flex: none;
-      height: calc(100dvh - 3.25rem - 1.5rem - env(safe-area-inset-top));
+      height: calc(100dvh - 3.25rem - 1.5rem);
       min-height: 22rem;
     }
   }

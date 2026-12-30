@@ -203,7 +203,7 @@ test('an exhausted loop shows the error and the calls it did make', async ({
   await expect(trajectory).toContainText('find_product');
 });
 
-test.describe('at phone width', () => {
+test.describe('in a narrow window', () => {
   test.use({ viewport: { width: 390, height: 844 }, isMobile: true });
 
   test('the answer header wraps below the label, each item on one line', async ({

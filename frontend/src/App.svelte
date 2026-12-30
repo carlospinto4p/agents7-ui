@@ -135,7 +135,7 @@
     max-width: 1400px;
     margin: 0 auto;
   }
-  /* Phone: the sidebar's top bar sits above the page, and the
+  /* Narrow window: the sidebar's top bar sits above the page, and the
      sidebar itself becomes a drawer outside the layout. */
   @media (max-width: 640px) {
     .shell {
@@ -147,7 +147,6 @@
     }
     .content {
       padding: 0.75rem;
-      padding-bottom: calc(0.75rem + env(safe-area-inset-bottom));
     }
   }
 </style>

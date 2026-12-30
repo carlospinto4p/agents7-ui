@@ -20,11 +20,10 @@ with code in this repository.
 The desktop app for the `agents7` framework: a Tauri 2 window
 (`frontend/src-tauri/`), a Svelte (Vite) page (`frontend/`) and a
 FastAPI backend (`backend/`) the app starts (`docs/desktop-app.md`).
-The page also runs in a browser. The framework is a tagged
-release from its own repository (`github.com/carlospinto4p/agents7`),
-pinned in `backend/pyproject.toml` and `Dockerfile.backend`. On the
-owner's machine the repositories sit side by side in one `agents7/`
-folder, this one as `ui/`.
+The framework is a tagged release from its own repository
+(`github.com/carlospinto4p/agents7`), pinned in `backend/pyproject.toml`
+and `Dockerfile.backend`. On the owner's machine the repositories sit
+side by side in one `agents7/` folder, this one as `ui/`.
 
 ## Shell Commands
 

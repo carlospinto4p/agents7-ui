@@ -137,8 +137,8 @@ test('an out-of-range stored width falls back to the default', async ({
 //
 // Below 640px the sidebar leaves the layout and opens as a drawer
 // from the top bar's menu button (it was an icon rail from v0.45.0),
-// so the page gets the whole width. The phone layout itself is
-// covered in phone.spec.js; these check the drawer against the
+// so the page gets the whole width. The narrow layout itself is
+// covered in narrow-window.spec.js; these check the drawer against the
 // sidebar's own width setting.
 
 const NARROW = { width: 430, height: 900 };
@@ -176,9 +176,7 @@ test('the drawer does not touch the stored width', async ({ page }) => {
   expect(await widthOf(page)).toBe(DEFAULT_WIDTH + 80);
 });
 
-test('a wide window shows the sidebar and no phone top bar', async ({
-  page,
-}) => {
+test('a wide window shows the sidebar and no top bar', async ({ page }) => {
   await page.goto('/');
   await expect(sidebar(page)).toBeVisible();
   await expect(page.locator('header.topbar')).toBeHidden();

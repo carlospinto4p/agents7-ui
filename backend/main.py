@@ -37,7 +37,6 @@ async def _lifespan(app: FastAPI):
 
 app = FastAPI(title="agents7 UI backend", lifespan=_lifespan)
 
-_default_origins = "http://localhost:5186,http://localhost:5185"
 # `tauri://localhost` is the desktop app's window.
 _ORIGIN_RE = re.compile(
     r"^(https?://[a-zA-Z0-9._-]+(:\d{1,5})?|tauri://localhost)$"
@@ -56,9 +55,8 @@ def _parse_cors_origins(raw: str) -> list[str]:
     return origins
 
 
-_cors_origins = _parse_cors_origins(
-    os.getenv("CORS_ORIGINS", _default_origins)
-)
+# No web page may call the backend, unless whoever starts it says so.
+_cors_origins = _parse_cors_origins(os.getenv("CORS_ORIGINS", ""))
 
 app.add_middleware(
     CORSMiddleware,

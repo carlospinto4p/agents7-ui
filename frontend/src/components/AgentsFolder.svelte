@@ -3,7 +3,7 @@
   import { invoke } from '@tauri-apps/api/core';
 
   // The folder the desktop app lists agents from, and the button that
-  // changes it. In a browser the backend's `CATALOG_PATH` decides.
+  // changes it.
 
   let folder = $state('');
   let error = $state('');

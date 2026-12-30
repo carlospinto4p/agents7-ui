@@ -1,7 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <!-- The sidebar's brand mark on the app's background, as in
-       frontend/public/icon.svg, with the corners rounded: a desktop
-       shows the icon as it is, a phone masks it. -->
+  <!-- The sidebar's brand mark on the app's background. -->
   <rect x="16" y="16" width="480" height="480" rx="108" fill="#16181d"
         stroke="#4c9eff" stroke-width="16"/>
   <g transform="translate(64 64) scale(12)">

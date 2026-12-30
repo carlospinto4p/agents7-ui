@@ -1,3 +1,4 @@
+# The backend alone, for the Android app. The desktop app starts its own.
 services:
   backend:
     build:
@@ -14,17 +15,12 @@ services:
       # rebind the host Ollama to a docker-reachable address (e.g.
       # OLLAMA_HOST=0.0.0.0:11434 in its systemd unit). See README.md.
       - OLLAMA_HOST=http://host.docker.internal:11434
-      # Allowed browser origin. Same-origin via nginx in this stack, so the
-      # default covers it; set explicitly for a different host/port. Tracks
-      # the frontend's published host port (FRONTEND_PORT, default 5185).
-      - CORS_ORIGINS=http://localhost:${FRONTEND_PORT:-5185}
       # Root for file-based WARNING/ERROR logs (-> /app/logs, bind-mounted
       # below). See backend/logging_setup.py.
       - LOGS_DIR=/app
     ports:
       # A fixed host port (not uvicorn's common 8000 default)
-      # → container 8000. Exposes the FastAPI backend and its Swagger UI
-      # directly; the frontend still reaches it same-origin via nginx.
+      # → container 8000. Also serves the Swagger UI.
       - "${API_PORT:-5191}:8000"
     volumes:
       # First-party WARNING/ERROR records, surfaced on the host.
@@ -35,29 +31,16 @@ services:
     extra_hosts:
       - "host.docker.internal:host-gateway"
 
-  frontend:
-    build:
-      context: .
-      dockerfile: Dockerfile.frontend
-    # A fixed host port (not the common 8080 default). Override
-    # with FRONTEND_PORT; the banner below reads the same value so they
-    # cannot drift.
-    ports:
-      - "${FRONTEND_PORT:-5185}:80"
-    depends_on:
-      - backend
-
-  # Prints the clickable host URLs once the stack is up so the user
+  # Prints the clickable host URLs once the backend is up so the user
   # doesn't have to read this file to find where things are served.
-  # Reads the SAME env vars the ports: mappings bind, so the banner can
-  # never drift from the actual bindings.
+  # Reads the SAME env var the port mapping binds, so the banner can
+  # never drift from the actual binding.
   banner:
     image: busybox
     depends_on:
-      - frontend
+      - backend
     command: >
       sh -c 'echo "" &&
-        echo "  ➜  App:     http://localhost:${FRONTEND_PORT:-5185}" &&
         echo "  ➜  Backend: http://localhost:${API_PORT:-5191}" &&
         echo "  ➜  Swagger: http://localhost:${API_PORT:-5191}/docs" &&
         echo ""'

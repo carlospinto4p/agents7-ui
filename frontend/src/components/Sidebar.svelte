@@ -1,5 +1,4 @@
 <script>
-  import { inApp } from '../lib/api.js';
   import AgentsFolder from './AgentsFolder.svelte';
 
   // Lateral navigation menu, mirroring the market_wrapper sidebar
@@ -77,7 +76,7 @@
     localStorage.setItem(STORAGE_KEY, String(width));
   }
 
-  // ── Phone menu ──────────────────────────────────────────
+  // ── Narrow window menu ──────────────────────────────────────────
   // Below 640px the sidebar leaves the layout: a top bar shows the
   // page name and a menu button, and the sidebar slides in over the
   // page as a drawer. Picking a page, the backdrop or Escape closes it.
@@ -237,9 +236,7 @@
     {/each}
   </nav>
 
-  {#if inApp}
-    <AgentsFolder />
-  {/if}
+  <AgentsFolder />
 
   <div class="engine-block">
     <div
@@ -450,7 +447,7 @@
     cursor: not-allowed;
   }
 
-  /* ── Phone: top bar and drawer ─────────────────────── */
+  /* ── Narrow window: top bar and drawer ─────────────────────── */
   .topbar,
   .backdrop {
     display: none;
@@ -464,8 +461,6 @@
       flex-shrink: 0;
       height: 3.25rem;
       padding: 0 0.5rem;
-      padding-top: env(safe-area-inset-top);
-      box-sizing: content-box;
       border-bottom: 1px solid var(--border);
       background: var(--bg-surface);
     }
@@ -537,8 +532,6 @@
       z-index: 50;
       width: min(18rem, 85vw) !important;
       height: auto;
-      padding-top: env(safe-area-inset-top);
-      padding-bottom: env(safe-area-inset-bottom);
       transform: translateX(-100%);
       visibility: hidden;
       transition:

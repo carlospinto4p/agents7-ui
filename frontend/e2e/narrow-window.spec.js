@@ -1,4 +1,4 @@
-// The UI on a phone-sized screen.
+// The page in a narrow window.
 //
 // Below 640px the sidebar leaves the layout: a top bar carries the
 // page name and a menu button, and the sidebar slides in as a drawer.
@@ -147,19 +147,4 @@ test('a wide table scrolls on its own, not the page', async ({ page }) => {
   expect(box.x + box.width).toBeLessThanOrEqual(390);
   expect(await table.evaluate((t) => t.scrollWidth > t.clientWidth)).toBe(true);
   expect(await overflow(page)).toEqual({ page: 0, main: 0 });
-});
-
-test('the page can be installed to the home screen', async ({ page }) => {
-  await page.goto('/');
-
-  const href = await page.locator('link[rel="manifest"]').getAttribute('href');
-  const manifest = await (await page.request.get(href)).json();
-  expect(manifest.display).toBe('standalone');
-
-  const sizes = manifest.icons.map((icon) => icon.sizes);
-  expect(sizes).toEqual(expect.arrayContaining(['192x192', '512x512']));
-  for (const icon of manifest.icons) {
-    const r = await page.request.get(icon.src);
-    expect(r.ok()).toBe(true);
-  }
 });

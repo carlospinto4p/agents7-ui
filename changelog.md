@@ -2,6 +2,22 @@
 ## Changelog - agents7 UI
 
 
+### v1.0.0 - 30th December 2026
+
+- Removed the browser version. The desktop app replaces it:
+  - `Dockerfile.frontend`, `nginx.conf` and the `frontend` service of
+    `docker-compose.yml`, with port 5185 and `FRONTEND_PORT`.
+  - The files that let a phone add the page to its home screen.
+  - The page's proxy to a backend on port 8002.
+- `docker-compose.yml` now runs the backend alone, on port 5191, for the
+  Android app.
+- `backend/main.py`: no web page may call the backend unless
+  `CORS_ORIGINS` names it. The desktop app sets its own.
+- `frontend/src/lib/`: `apiFetch()` and `downloadText()` ask only the app.
+- Browser tests stand in for the app in every spec, and
+  `e2e/phone.spec.js` is now `e2e/narrow-window.spec.js`.
+
+
 ### v0.55.0 - 30th December 2026
 
 - Added a desktop app, with the same pages as the browser version

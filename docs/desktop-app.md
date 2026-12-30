@@ -1,8 +1,8 @@
 # The Desktop App
 
-A Tauri 2 app in `frontend/src-tauri/`. It shows the same Svelte page as
-the browser and runs the same backend, so a page or an endpoint is written
-once.
+A Tauri 2 app in `frontend/src-tauri/` that shows the Svelte page of
+`frontend/` and runs the backend of `backend/`. It is the only way to open
+the page: the browser version was removed in v1.0.0.
 
 ## How the window reaches the backend
 
@@ -13,7 +13,6 @@ once.
    writes it as its first line.
 3. The page sends its requests there with the key. `apiFetch` in
    `frontend/src/lib/api.js` adds both, and is the only way the page asks.
-   In a browser it is a plain `fetch`.
 4. The backend ends when its input closes, which the system does when the
    app exits or is killed. A call to a model that is still running gets 3
    seconds, then the process ends anyway.
@@ -36,7 +35,7 @@ Agents that are packages are still installed into `backend/.venv`
 `uv sync`, and the install script syncs with `--inexact`, so both keep
 them.
 
-## What the window does differently from a browser
+## Downloads and links
 
 - Downloads open the desktop's save window: the webview has none.
 - A link to a website opens in the browser. In the window it would

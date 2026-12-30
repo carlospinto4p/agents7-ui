@@ -6,41 +6,7 @@
 // `scripts/headless_shot.sh`.
 
 import { test, expect } from '@playwright/test';
-import { AGENT, stubApi } from './_helpers.js';
-
-const BACKEND = 'http://127.0.0.1:59999';
-
-/**
- * Stand in for the app. `answers` maps a command to what it returns; an
- * `Error` makes it fail. The calls are kept in `window.calls`.
- */
-async function stubApp(page, answers = {}) {
-  const all = {
-    backend: { url: BACKEND, key: 'test-key' },
-    agents_folder: null,
-    choose_agents_folder: false,
-    save_text: true,
-    ...answers,
-  };
-  const plain = Object.fromEntries(
-    Object.entries(all).map(([name, answer]) => [
-      name,
-      answer instanceof Error ? { fails: answer.message } : { answer },
-    ]),
-  );
-  await page.addInitScript((commands) => {
-    const w = /** @type {any} */ (window);
-    w.isTauri = true;
-    w.calls = [];
-    w.__TAURI_INTERNALS__ = {
-      invoke: async (name, args) => {
-        w.calls.push([name, args]);
-        if (commands[name].fails) throw commands[name].fails;
-        return commands[name].answer;
-      },
-    };
-  }, plain);
-}
+import { AGENT, BACKEND, stubApi, stubApp } from './_helpers.js';
 
 const calls = (page, name) =>
   page.evaluate(
@@ -50,7 +16,6 @@ const calls = (page, name) =>
 
 test('asks the backend of the app, with its key', async ({ page }) => {
   await stubApi(page, { agents: [{ ...AGENT, source: 'catalog' }] });
-  await stubApp(page);
   const asked = page.waitForRequest((r) => r.url().endsWith('/api/catalog'));
 
   await page.goto('/#/catalog');
@@ -91,7 +56,6 @@ test('shows the agents folder, and starts over with a new one', async ({
 
 test('without a folder the button asks for one', async ({ page }) => {
   await stubApi(page);
-  await stubApp(page);
   await page.goto('/#/home');
 
   await page.getByRole('button', { name: 'Choose agents folder' }).click();
@@ -99,17 +63,8 @@ test('without a folder the button asks for one', async ({ page }) => {
   expect(await calls(page, 'choose_agents_folder')).toHaveLength(1);
 });
 
-test('a browser shows no folder button', async ({ page }) => {
-  await stubApi(page);
-  await page.goto('/#/home');
-
-  await expect(page.locator('aside.sidebar')).toBeVisible();
-  await expect(page.getByRole('button', { name: /agents/i })).toHaveCount(0);
-});
-
 test('downloads go through the save window', async ({ page }) => {
   await stubApi(page);
-  await stubApp(page);
   await page.goto('/');
 
   await page.evaluate(async () => {
