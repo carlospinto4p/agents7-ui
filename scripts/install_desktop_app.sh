@@ -40,7 +40,7 @@ install_icon 64x64.png 64x64
 install_icon 128x128.png 128x128
 install_icon 128x128@2x.png 256x256
 install_icon icon.png 512x512
-install_icon app-icon.svg scalable
+install_icon ../../public/favicon.svg scalable
 
 mkdir -p "$(dirname "$entry")"
 cat >"$entry" <<EOF

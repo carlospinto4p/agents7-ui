@@ -7,11 +7,8 @@
   sidebar, save a correction on the Reads page and download a report.
   The folder and save windows, and a chat reply arriving in the window,
   were not tried by hand. (MEDIUM, S)
-- [ ] **[manual]** Choose the icon, among the options at
-  <https://claude.ai/artifact/1V4WY4YQXnrdbHeMLTksVA>. The chosen one
-  replaces `frontend/src-tauri/icons/`, the sidebar's mark and
-  `frontend/public/favicon.svg`. (LOW, S)
-
+- [ ] **Take the README's three screenshots again.** `docs/screenshots/`
+  shows the browser version with the old sidebar mark. (LOW, S)
 - [ ] **A page test once found an empty page.** `chatter-save-read.spec.js`,
   "saving sends the names typed", waited 5 seconds for the transcript and
   the page had drawn nothing, on 30th December 2026. The cause is not

@@ -2,6 +2,13 @@
 ## Changelog - agents7 UI
 
 
+### v1.0.1 - 30th December 2026
+
+- New icon, chosen by the owner: a curved 7 of separate pieces, with an
+  orange dot at its foot. `frontend/public/favicon.svg` is the drawing, and
+  the app's icons and the sidebar use it.
+
+
 ### v1.0.0 - 30th December 2026
 
 - Removed the browser version. The desktop app replaces it:

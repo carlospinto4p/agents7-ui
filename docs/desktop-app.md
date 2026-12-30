@@ -51,3 +51,15 @@ off-screen:
 corepack pnpm --dir frontend exec tauri build --debug --no-bundle
 PAGE=reads AGENTS_FOLDER=/path/to/agents scripts/headless_shot.sh out.png
 ```
+
+## The icon
+
+`frontend/public/favicon.svg` is the drawing. The sidebar shows it, and the
+app's icons are made from it:
+
+```bash
+corepack pnpm --dir frontend exec tauri icon public/favicon.svg
+```
+
+That also writes `icons/android/` and `icons/ios/`, which the app does not
+use: delete them.

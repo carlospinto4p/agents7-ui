@@ -1,11 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <rect width="32" height="32" rx="7" fill="#4c9eff"/>
-  <text
-    x="16" y="24"
-    font-family="system-ui, -apple-system, sans-serif"
-    font-size="22"
-    font-weight="700"
-    fill="#16181d"
-    text-anchor="middle"
-  >7</text>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+<!-- A 7 of separate pieces: connected agents, one picked out. The app's
+     icons in src-tauri/icons/ are made from this file (docs/desktop-app.md),
+     and the sidebar shows it. -->
+<rect x="16" y="16" width="480" height="480" rx="108" fill="#121620"/><path d="M224.1 146.0 L226.7 146.0 L229.4 146.0 L232.1 146.0 L234.7 146.0 L237.4 146.0 L240.0 146.0 L242.7 146.0 L245.4 146.0 L248.0 146.0 L250.7 146.0 L253.3 146.0 L256.0 146.0 L258.7 146.0 L261.3 146.0 L264.0 146.0 L266.6 146.0 L269.3 146.0 L272.0 146.0 L274.6 146.0 L277.3 146.0 L279.9 146.0 L282.6 146.0 L285.3 146.0 L287.9 146.0 L287.9 146.0" fill="none" stroke="#4c9eff" stroke-width="38" stroke-linecap="round" stroke-linejoin="round"/><path d="M287.5 201.0 L283.9 204.6 L280.3 208.2 L276.9 211.8 L273.6 215.5 L270.3 219.3 L267.2 223.1 L264.1 227.0 L261.1 230.9 L258.3 234.9 L255.5 239.0 L252.8 243.1 L250.2 247.2 L247.6 251.4 L245.2 255.7 L242.9 260.1 L240.6 264.4 L238.5 268.9 L236.4 273.4 L234.4 277.9 L232.6 282.6 L230.8 287.2 L229.1 292.0 L227.5 296.7 L225.9 301.6 L224.5 306.5 L223.4 310.4" fill="none" stroke="#4c9eff" stroke-width="38" stroke-linecap="round" stroke-linejoin="round"/><circle cx="142" cy="146" r="46" fill="#4c9eff"/><circle cx="370" cy="146" r="46" fill="#4c9eff"/><circle cx="214" cy="396" r="50" fill="#f0a63c"/></svg>

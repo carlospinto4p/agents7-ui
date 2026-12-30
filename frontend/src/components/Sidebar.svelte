@@ -186,18 +186,7 @@
   style="width: {width}px"
 >
   <div class="brand">
-    <div class="brand-mark" aria-hidden="true">
-      <svg viewBox="0 0 32 32" fill="none">
-        <path
-          d="M6 22 L11 10 L16 18 L21 12 L26 22"
-          stroke="currentColor"
-          stroke-width="2.4"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        />
-        <circle cx="26" cy="22" r="1.8" fill="currentColor" />
-      </svg>
-    </div>
+    <img class="brand-mark" src="/favicon.svg" alt="" />
     <div class="brand-text">
       <div class="brand-name">{name || 'agents7'}</div>
       <div class="brand-sub">{version ? `v${version}` : ''}</div>
@@ -311,20 +300,9 @@
     padding: 1.1rem 1.15rem;
   }
   .brand-mark {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 2.15rem;
-    height: 2.15rem;
-    border-radius: 0.6rem;
-    color: var(--accent);
-    background: var(--accent-dim);
-    border: 1px solid var(--accent);
+    width: 2.5rem;
+    height: 2.5rem;
     flex-shrink: 0;
-  }
-  .brand-mark svg {
-    width: 1.2rem;
-    height: 1.2rem;
   }
   .brand-text {
     line-height: 1.2;
