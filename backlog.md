@@ -16,6 +16,24 @@
   it. If it returns, run with `--trace=retain-on-failure` and read the
   trace. (LOW, S)
 
+### 2026.12.30 (backend on AWS)
+
+- [ ] **A read with an extra JSON file does not open.** `_recordings` in
+  `backend/routers/reads.py` takes every `*.json` in the folder as a
+  recording, so galanto's `docs/reads/2026-09-17-man`, which also holds
+  `guard-verdicts-fix.json`, is listed and then answers 400 "is not a chat
+  recording". Found on 30th December 2026. Skip a file that is not a
+  recording, and say on the page that it was skipped. (MEDIUM, S)
+- [ ] **Start faster on AWS.** After a quiet spell the Lambda takes 10
+  seconds to start, and AWS stops a start at 10 seconds: on 30th December
+  2026 the first request got "Internal Server Error" and the second
+  answered in 10.5 seconds (`Init Duration: 9986.99 ms` in
+  `/aws/lambda/agents7-ui-backend`). The phone app hides it since 0.8.0 by
+  waiting longer and asking twice. Give the function more memory, which
+  also gives it more CPU (`MEMORY_MB` in `infra/backend_stack.py`, 1024
+  now, 175 used), and measure the start again; then look at what the
+  imports cost. Needs a deploy. (MEDIUM, S)
+
 ### 2026.11.23
 
 - [ ] **Host the backend on AWS so the phone reaches it away from
