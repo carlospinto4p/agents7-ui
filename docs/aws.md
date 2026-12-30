@@ -96,6 +96,13 @@ command runs in `infra/`.
    `curl -H 'Authorization: Bearer <API_KEY>' <url>api/catalog` lists
    the agents.
 
+## Connect the phone
+
+Open **Phone** in the desktop app, on a computer with AWS credentials for
+the account, and scan its code with the agents7 app. The code holds the
+function URL and the `API_KEY`. The credentials need
+`lambda:GetFunctionUrlConfig` and `ssm:GetParameter`.
+
 ## Later deploys
 
 Repeat steps 4 and 5 with the new version. The diff should show only

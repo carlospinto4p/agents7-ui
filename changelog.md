@@ -2,6 +2,15 @@
 ## Changelog - agents7 UI
 
 
+### v1.1.0 - 30th December 2026
+
+- Added the Phone page: a QR code that connects the Android app to the backend
+  on AWS. `routers/phone.py` reads the address and the API key with this
+  computer's AWS credentials. Only the desktop app serves it.
+- `boto3` is now a dependency of the backend, in place of the `aws` extra, and
+  `segno` draws the code.
+
+
 ### v1.0.1 - 30th December 2026
 
 - New icon, chosen by the owner: a curved 7 of separate pieces, with an

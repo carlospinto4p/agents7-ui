@@ -61,6 +61,9 @@ def main() -> None:
     # Imported before the port is announced, so that a backend that
     # cannot start ends without announcing one.
     from main import app
+    from routers import phone
+
+    app.include_router(phone.router)
 
     listener = socket.create_server(("127.0.0.1", 0))
     server = uvicorn.Server(uvicorn.Config(app, access_log=False))

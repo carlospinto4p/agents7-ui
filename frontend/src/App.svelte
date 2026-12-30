@@ -9,6 +9,7 @@
   import Engine from './pages/Engine.svelte';
   import Eval from './pages/Eval.svelte';
   import Reads from './pages/Reads.svelte';
+  import Phone from './pages/Phone.svelte';
   import { apiFetch } from './lib/api.js';
 
   let page = $state(getPage());
@@ -109,6 +110,8 @@
         <Eval />
       {:else if page === 'reads'}
         <Reads />
+      {:else if page === 'phone'}
+        <Phone />
       {:else}
         <p>Page not found.</p>
       {/if}
