@@ -1,5 +1,25 @@
 # Backlog - agents7 UI
 
+### Next major version
+
+- [ ] **[manual]** Decide whether the browser version goes now that there
+  is a desktop app (v0.55.0): `docker-compose.yml`, `Dockerfile.frontend`,
+  `nginx.conf`, ports 5185 and 5191, and the phone layout. Removing it
+  also ends opening the UI from a phone's browser, and `agents7-kotlin`
+  has only the Catalog so far and reaches the backend on 5191. The AWS
+  backend is separate and stays. (MEDIUM, M)
+
+### 30th December 2026 (desktop app, v0.55.0)
+
+- [ ] **[manual]** Use the desktop app: open **agents7** from the
+  applications menu, choose the agents folder at the bottom of the
+  sidebar, save a correction on the Reads page and download a report.
+  The folder and save windows, and a chat reply arriving in the window,
+  were not tried by hand. (MEDIUM, S)
+- [ ] **[manual]** Say whether the icon is right. It is the sidebar's mark
+  with rounded corners, `frontend/src-tauri/icons/app-icon.svg`; the owner
+  has not chosen it among candidates. (LOW, S)
+
 ### 2026.11.23 (phone layout, v0.50.0)
 
 - [ ] **[manual]** Try the UI on a real phone and say what still feels

@@ -58,6 +58,13 @@ def test_parse_cors_origins_strips_whitespace():
     assert result == ["http://localhost:5186", "http://localhost:5185"]
 
 
+def test_parse_cors_origins_accepts_only_the_apps_own_tauri_origin():
+    fn = _import_parse()
+    assert fn("tauri://localhost") == ["tauri://localhost"]
+    with pytest.raises(ValueError, match="Invalid CORS origin"):
+        fn("tauri://example.com")
+
+
 def test_parse_cors_origins_rejects_wildcard():
     fn = _import_parse()
     with pytest.raises(ValueError, match="Invalid CORS origin"):

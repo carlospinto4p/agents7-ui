@@ -9,6 +9,7 @@
     copyText,
     downloadJson,
   } from '../lib/format.js';
+  import { apiFetch } from '../lib/api.js';
 
   // ── Shared state ─────────────────────────────────────────
   let agents = $state([]);
@@ -31,7 +32,7 @@
   );
 
   $effect(() => {
-    fetch('/api/catalog')
+    apiFetch('/api/catalog')
       .then((r) => r.json())
       .then((data) => {
         agents = data;
@@ -101,7 +102,7 @@
     singleError = null;
     singleDuration = null;
     fieldValues = {};
-    fetch(`/api/catalog/${encodeURIComponent(agentName)}`)
+    apiFetch(`/api/catalog/${encodeURIComponent(agentName)}`)
       .then((r) => r.json())
       .then((data) => {
         agentDetail = data;
@@ -145,7 +146,7 @@
     }
 
     try {
-      const r = await fetch(`/api/run/${encodeURIComponent(agentName)}`, {
+      const r = await apiFetch(`/api/run/${encodeURIComponent(agentName)}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(body),
@@ -365,7 +366,7 @@
     async function runOne(i) {
       results[i].status = 'running';
       try {
-        const r = await fetch(`/api/run/${encodeURIComponent(agentName)}`, {
+        const r = await apiFetch(`/api/run/${encodeURIComponent(agentName)}`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: results[i].raw,

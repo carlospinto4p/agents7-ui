@@ -1,0 +1,33 @@
+[package]
+name = "agents7-ui"
+# Not the UI's version, which the window reads from the backend
+# (`/api/info`). It stays as it is when the UI is released.
+version = "0.0.1"
+description = "The desktop window of agents7-ui."
+edition = "2021"
+# With resolver 3, cargo picks only dependencies this Rust can build.
+rust-version = "1.96"
+resolver = "3"
+publish = false
+
+[lib]
+# Not `agents7_ui`: a binary and a library of one name collide on Windows.
+name = "agents7_ui_lib"
+crate-type = ["rlib"]
+
+[profile.dev]
+# Line numbers only: backtraces still name files and lines, and the linker
+# has far less debug data to write.
+debug = "line-tables-only"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+getrandom = "0.3"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tauri = { version = "2", features = [] }
+tauri-plugin-dialog = "2"
+tauri-plugin-opener = "2"
+tauri-plugin-single-instance = "2"

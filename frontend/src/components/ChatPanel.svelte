@@ -1,5 +1,6 @@
 <script>
   import { metricsLine, downloadJson } from '../lib/format.js';
+  import { apiFetch } from '../lib/api.js';
 
   // Reusable multi-turn chat panel for Chatter-family agents.
   // Owns the /api/chat session lifecycle for a single agent and
@@ -74,7 +75,7 @@
     startSession(name);
     return () => {
       if (sessionId) {
-        fetch(`/api/chat/${sessionId}`, { method: 'DELETE' });
+        apiFetch(`/api/chat/${sessionId}`, { method: 'DELETE' });
       }
     };
   });
@@ -103,7 +104,7 @@
     canRemember = false;
     rememberNote = '';
     try {
-      const r = await fetch(`/api/chat/start/${encodeURIComponent(name)}`, {
+      const r = await apiFetch(`/api/chat/start/${encodeURIComponent(name)}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(buildStartBody()),
@@ -128,7 +129,7 @@
   // Exposed to parents via bind:this — restarts with the same agent.
   export function restart() {
     if (sessionId) {
-      fetch(`/api/chat/${sessionId}`, { method: 'DELETE' });
+      apiFetch(`/api/chat/${sessionId}`, { method: 'DELETE' });
     }
     input = '';
     startSession(agentName);
@@ -143,7 +144,7 @@
     messages = [...messages, { role: 'assistant', text: '', meta: '' }];
 
     try {
-      const r = await fetch(url, {
+      const r = await apiFetch(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         ...(body ? { body: JSON.stringify(body) } : {}),
@@ -203,7 +204,7 @@
     chatError = null;
     rememberNote = '';
     try {
-      const r = await fetch(`/api/chat/${sessionId}/remember`, {
+      const r = await apiFetch(`/api/chat/${sessionId}/remember`, {
         method: 'POST',
       });
       const d = await r.json().catch(() => ({}));
@@ -290,7 +291,7 @@
     saveReadNote = '';
     savedReadHref = '';
     try {
-      const r = await fetch(`/api/chat/${sessionId}/save-read`, {
+      const r = await apiFetch(`/api/chat/${sessionId}/save-read`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

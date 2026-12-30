@@ -28,6 +28,28 @@ repos:
         name: Ruff Format
   - repo: local
     hooks:
+      # The desktop app's Rust code. `cargo test` also starts the real
+      # backend once, so it needs `uv` and a synced `backend/`.
+      - id: cargo-fmt
+        name: cargo fmt --check (frontend/src-tauri)
+        entry: cargo fmt --manifest-path frontend/src-tauri/Cargo.toml --check
+        language: system
+        files: '^frontend/src-tauri/.*\.rs$'
+        pass_filenames: false
+      - id: cargo-clippy
+        name: cargo clippy -D warnings (frontend/src-tauri)
+        entry: cargo clippy -j 8 --manifest-path frontend/src-tauri/Cargo.toml --all-targets -- -D warnings
+        language: system
+        files: '^frontend/src-tauri/(.*\.rs|Cargo\.(toml|lock)|.*\.json)$'
+        pass_filenames: false
+      - id: cargo-test
+        name: cargo test (frontend/src-tauri)
+        entry: cargo test -j 8 --manifest-path frontend/src-tauri/Cargo.toml
+        language: system
+        files: '^(frontend/src-tauri/(.*\.rs|Cargo\.(toml|lock))|backend/desktop\.py)$'
+        pass_filenames: false
+  - repo: local
+    hooks:
       - id: check-changelog-headers
         name: Changelog header overwrite guard
         entry: .pre-commit-scripts/check_changelog_headers.sh

@@ -7,6 +7,8 @@
 }
 
 :root {
+  /* Without it the desktop app draws a dropdown white, under light text. */
+  color-scheme: dark;
   --bg: #16181d;
   --bg-surface: #1e2128;
   --bg-raised: #262930;

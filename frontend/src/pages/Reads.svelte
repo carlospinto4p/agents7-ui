@@ -2,6 +2,7 @@
   import { onMount, untrack } from 'svelte';
   import ReadConversation from '../components/ReadConversation.svelte';
   import { copyText, downloadText } from '../lib/format.js';
+  import { apiFetch } from '../lib/api.js';
 
   // Read a chat agent's recorded conversations, and feed back on
   // them. Two jobs: render a read the way the generated page does,
@@ -127,7 +128,7 @@
 
   async function loadReads() {
     try {
-      const r = await fetch('/api/reads');
+      const r = await apiFetch('/api/reads');
       reads = (await r.json()).reads ?? [];
       if (reads.length && !selected) {
         const asked = hashParts().params.get('read');
@@ -145,7 +146,7 @@
     error = null;
     saveNote = '';
     try {
-      const r = await fetch(
+      const r = await apiFetch(
         `/api/reads/detail?path=${encodeURIComponent(selected)}`,
       );
       if (!r.ok) {
@@ -171,7 +172,7 @@
 
   async function loadReport() {
     try {
-      const r = await fetch(
+      const r = await apiFetch(
         `/api/reads/report?path=${encodeURIComponent(selected)}`,
       );
       if (!r.ok) return;
@@ -189,7 +190,7 @@
     saving = true;
     saveNote = '';
     try {
-      const r = await fetch(
+      const r = await apiFetch(
         `/api/reads/feedback?path=${encodeURIComponent(selected)}`,
         {
           method: 'POST',
@@ -229,7 +230,7 @@
     saving = true;
     saveNote = '';
     try {
-      const r = await fetch(
+      const r = await apiFetch(
         `/api/reads/feedback?path=${encodeURIComponent(selected)}`,
         {
           method: 'POST',
@@ -263,7 +264,7 @@
       : [...golden, conversationId];
     saving = true;
     try {
-      const r = await fetch(
+      const r = await apiFetch(
         `/api/reads/feedback?path=${encodeURIComponent(selected)}`,
         {
           method: 'POST',

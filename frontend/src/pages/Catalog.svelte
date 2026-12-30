@@ -11,6 +11,7 @@
     copyText,
     downloadJson,
   } from '../lib/format.js';
+  import { apiFetch } from '../lib/api.js';
 
   let agents = $state([]);
   let loading = $state(true);
@@ -323,7 +324,7 @@
   // Load the catalog once on mount — not a reactive effect, so it
   // can never re-fire on unrelated state changes.
   onMount(() => {
-    fetch('/api/catalog')
+    apiFetch('/api/catalog')
       .then((r) => r.json())
       .then((data) => {
         agents = data;
@@ -345,7 +346,7 @@
     runnerError = null;
     runnerDuration = null;
     try {
-      const r = await fetch(`/api/catalog/${encodeURIComponent(name)}`);
+      const r = await apiFetch(`/api/catalog/${encodeURIComponent(name)}`);
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
       selected = await r.json();
       const ex = selected?.system_examples?.[0]?.input;
@@ -403,11 +404,14 @@
     }
 
     try {
-      const r = await fetch(`/api/run/${encodeURIComponent(selected.name)}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(body),
-      });
+      const r = await apiFetch(
+        `/api/run/${encodeURIComponent(selected.name)}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+        },
+      );
       if (!r.ok) {
         let detail = '';
         try {

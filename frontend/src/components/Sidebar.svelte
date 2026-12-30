@@ -1,4 +1,7 @@
 <script>
+  import { inApp } from '../lib/api.js';
+  import AgentsFolder from './AgentsFolder.svelte';
+
   // Lateral navigation menu, mirroring the market_wrapper sidebar
   // style. Uses the project's CSS custom-property design tokens and
   // inline SVG icons (no icon dependency).
@@ -233,6 +236,10 @@
       </a>
     {/each}
   </nav>
+
+  {#if inApp}
+    <AgentsFolder />
+  {/if}
 
   <div class="engine-block">
     <div

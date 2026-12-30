@@ -1,5 +1,8 @@
 // Shared formatting and export helpers used across pages.
 
+import { invoke } from '@tauri-apps/api/core';
+import { inApp } from './api.js';
+
 // Cost in cents (float) → "$0.000168", or '' when absent/zero. Local
 // providers (Ollama) report no cost, so the empty string lets callers
 // omit the part entirely.
@@ -122,8 +125,13 @@ export async function copyText(text) {
   }
 }
 
-// Trigger a browser download of `text` as `filename`.
+// Save `text` as `filename`: a browser download, or the desktop's own
+// save window in the app, whose webview has no downloads.
 export function downloadText(filename, text, mime = 'application/json') {
+  if (inApp) {
+    invoke('save_text', { name: filename, text }).catch((e) => alert(e));
+    return;
+  }
   const blob = new Blob([text], { type: mime });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');

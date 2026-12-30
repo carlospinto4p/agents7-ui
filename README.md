@@ -1,10 +1,11 @@
 # agents7-ui
 
-A web UI for [agents7](https://github.com/carlospinto4p/agents7) agents.
+A desktop app for [agents7](https://github.com/carlospinto4p/agents7) agents.
 Browse them, run them, chat with them and score them against their eval
 sets. You can also read back recorded conversations and correct them
-turn by turn ([docs/reads.md](docs/reads.md)). FastAPI backend, Svelte
-frontend.
+turn by turn ([docs/reads.md](docs/reads.md)). A Tauri 2
+window with a Svelte page, and a FastAPI backend that the app starts
+itself. The same page also runs in a browser.
 
 ![The Catalog page, listing the framework's sample agents](docs/screenshots/catalog.png)
 
@@ -33,7 +34,32 @@ The UI ships no agents. It lists two kinds:
   `uv sync`. Until then, Run and Eval answer with the module they could
   not import.
 
-## Run locally
+## The desktop app
+
+Linux, with `uv`, Rust, `pnpm` (through corepack) and
+[Tauri's system packages](https://v2.tauri.app/start/prerequisites/):
+
+```bash
+corepack pnpm --dir frontend install
+scripts/install_desktop_app.sh
+```
+
+It adds **agents7** to the applications menu. **Choose agents folder**, at
+the bottom of the sidebar, sets the folder it lists agents and reads from.
+The app remembers it.
+
+The app runs the Python code of this checkout. After a change in
+`backend/`, open the app again; after one in `frontend/`, run the script
+again. While developing, `tauri dev` shows each change to the page at once:
+
+```bash
+corepack pnpm --dir frontend exec tauri dev
+```
+
+How the window and the backend talk is in
+[docs/desktop-app.md](docs/desktop-app.md).
+
+## Run in a browser
 
 Needs Ollama, plus `uv` and `pnpm` (through corepack). The defaults use Ollama
 on `localhost:11434`, so no configuration is needed to start.
@@ -120,6 +146,12 @@ call is stubbed.
 ```bash
 corepack pnpm exec playwright install chromium   # once per machine
 corepack pnpm run test:e2e
+```
+
+The app's Rust code. One test starts the real backend:
+
+```bash
+cargo test --manifest-path frontend/src-tauri/Cargo.toml
 ```
 
 ## Logs

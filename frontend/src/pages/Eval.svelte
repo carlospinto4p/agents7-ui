@@ -1,5 +1,6 @@
 <script>
   import { downloadJson, fmtCost, retryLabel } from '../lib/format.js';
+  import { apiFetch } from '../lib/api.js';
 
   let agents = $state([]);
   let selectedAgent = $state('');
@@ -14,7 +15,7 @@
   );
 
   $effect(() => {
-    fetch('/api/catalog')
+    apiFetch('/api/catalog')
       .then((r) => r.json())
       .then((d) => {
         agents = d;
@@ -29,7 +30,7 @@
     error = null;
     result = null;
     try {
-      const res = await fetch(
+      const res = await apiFetch(
         `/api/eval/${encodeURIComponent(selectedAgent)}`,
         {
           method: 'POST',

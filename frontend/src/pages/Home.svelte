@@ -1,5 +1,6 @@
 <script>
   import { marked } from 'marked';
+  import { apiFetch } from '../lib/api.js';
 
   let html = $state('');
   let loading = $state(true);
@@ -9,7 +10,7 @@
   let readmeEl = $state(null);
 
   $effect(() => {
-    fetch('/api/readme')
+    apiFetch('/api/readme')
       .then((r) => {
         if (!r.ok) throw new Error(`HTTP ${r.status}`);
         return r.text();

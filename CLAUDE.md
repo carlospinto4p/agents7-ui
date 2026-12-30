@@ -17,8 +17,10 @@ with code in this repository.
 
 ## Project Overview
 
-The web UI for the `agents7` framework: a FastAPI backend (`backend/`)
-and a Svelte (Vite) frontend (`frontend/`). The framework is a tagged
+The desktop app for the `agents7` framework: a Tauri 2 window
+(`frontend/src-tauri/`), a Svelte (Vite) page (`frontend/`) and a
+FastAPI backend (`backend/`) the app starts (`docs/desktop-app.md`).
+The page also runs in a browser. The framework is a tagged
 release from its own repository (`github.com/carlospinto4p/agents7`),
 pinned in `backend/pyproject.toml` and `Dockerfile.backend`. On the
 owner's machine the repositories sit side by side in one `agents7/`
@@ -57,6 +59,11 @@ corepack pnpm --dir frontend install
 corepack pnpm --dir frontend run check
 corepack pnpm --dir frontend run build
 corepack pnpm --dir frontend run test:e2e
+
+# Desktop app: tests, open it while developing, install it
+cargo test --manifest-path frontend/src-tauri/Cargo.toml
+corepack pnpm --dir frontend exec tauri dev
+scripts/install_desktop_app.sh
 ```
 
 ## Versioning / Release

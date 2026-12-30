@@ -1,5 +1,6 @@
 <script>
   import { onMount } from 'svelte';
+  import { apiFetch } from '../lib/api.js';
 
   /** @type {any} */
   let data = $state(null);
@@ -83,7 +84,7 @@
       error = null;
     }
     try {
-      const res = await fetch('/api/engine/models');
+      const res = await apiFetch('/api/engine/models');
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       data = await res.json();
     } catch (e) {
@@ -99,7 +100,7 @@
     busy = new Set(busy).add(m.name);
     const ep = m.loaded ? 'unload' : 'load';
     try {
-      const res = await fetch(`/api/engine/${ep}`, {
+      const res = await apiFetch(`/api/engine/${ep}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ name: m.name }),
@@ -119,7 +120,7 @@
     if (freeing) return;
     freeing = true;
     try {
-      const res = await fetch('/api/engine/unload-all', { method: 'POST' });
+      const res = await apiFetch('/api/engine/unload-all', { method: 'POST' });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       await refetch();
     } catch (e) {

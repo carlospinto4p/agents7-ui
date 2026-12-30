@@ -1,6 +1,10 @@
 node_modules/
 dist/
 
+# Desktop app build output
+frontend/src-tauri/target/
+frontend/src-tauri/gen/
+
 # Playwright e2e artifacts (local/ephemeral)
 frontend/test-results/
 frontend/playwright-report/

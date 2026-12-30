@@ -9,6 +9,7 @@
   import Engine from './pages/Engine.svelte';
   import Eval from './pages/Eval.svelte';
   import Reads from './pages/Reads.svelte';
+  import { apiFetch } from './lib/api.js';
 
   let page = $state(getPage());
   let ollamaStatus = $state('checking');
@@ -34,7 +35,7 @@
 
   async function checkOllama() {
     try {
-      const r = await fetch('/api/engine/status');
+      const r = await apiFetch('/api/engine/status');
       const data = await r.json();
       ollamaStatus = data.available ? 'up' : 'down';
       canStart = !!data.can_start;
@@ -49,7 +50,7 @@
     try {
       // The endpoint blocks until Ollama is ready (or times out),
       // so a single status refresh afterwards is enough.
-      await fetch('/api/engine/start', { method: 'POST' });
+      await apiFetch('/api/engine/start', { method: 'POST' });
       await checkOllama();
     } catch {
       // leave status as-is; the pill keeps polling
@@ -65,7 +66,7 @@
   });
 
   $effect(() => {
-    fetch('/api/info')
+    apiFetch('/api/info')
       .then((r) => {
         if (!r.ok) throw new Error(`HTTP ${r.status}`);
         return r.json();

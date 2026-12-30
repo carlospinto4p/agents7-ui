@@ -2,6 +2,29 @@
 ## Changelog - agents7 UI
 
 
+### v0.55.0 - 30th December 2026
+
+- Added a desktop app, with the same pages as the browser version
+  (`docs/desktop-app.md`):
+  - `frontend/src-tauri/`: a Tauri 2 window. It starts the backend itself,
+    on a free local port with a key made for each run, and the backend
+    ends with it.
+  - `backend/desktop.py`: the backend as the app runs it.
+  - `frontend/src/lib/api.js`: `apiFetch()`, which every page now uses to
+    reach the backend, in the app and in a browser.
+  - `frontend/src/components/AgentsFolder.svelte`: a button in the app's
+    sidebar that chooses the agents folder and remembers it.
+  - `scripts/install_desktop_app.sh`: builds the app and adds it to the
+    applications menu.
+  - `scripts/headless_shot.sh`: photographs the real window off-screen.
+- In the app, downloads open a save window, and links to websites open in
+  the browser.
+- Added `cargo fmt`, `cargo clippy` and `cargo test` pre-commit checks.
+- The page declares itself dark, so the app does not draw dropdowns white.
+- `frontend/vite.config.js`: the dev server stops when port 5186 is taken,
+  instead of using another one.
+
+
 ### v0.54.12 - 29th December 2026
 
 - Added a `prettier` pre-commit check. It formats the frontend files a

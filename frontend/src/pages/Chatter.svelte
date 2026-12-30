@@ -2,6 +2,7 @@
   import { onMount } from 'svelte';
   import ChatPanel from '../components/ChatPanel.svelte';
   import { CHATTER_TYPES } from '../constants.js';
+  import { apiFetch } from '../lib/api.js';
 
   let allAgents = $state([]);
   let agents = $derived(
@@ -104,7 +105,7 @@
     const name = agentName;
     detail = null;
     if (!name) return;
-    fetch(`/api/catalog/${encodeURIComponent(name)}`)
+    apiFetch(`/api/catalog/${encodeURIComponent(name)}`)
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
         if (name === agentName) detail = d;
@@ -124,7 +125,7 @@
   // Load the agent list once on mount (preselect via deep link).
   // Not a reactive effect, so it never re-fires on state changes.
   onMount(() => {
-    fetch('/api/catalog')
+    apiFetch('/api/catalog')
       .then((r) => r.json())
       .then((data) => {
         allAgents = data;
@@ -144,13 +145,13 @@
 
     // Engine-override options — failures are non-fatal; the override
     // controls simply stay empty and the agent default is used.
-    fetch('/api/chat/providers')
+    apiFetch('/api/chat/providers')
       .then((r) => (r.ok ? r.json() : { providers: [] }))
       .then((d) => {
         providers = d.providers ?? [];
       })
       .catch(() => {});
-    fetch('/api/engine/models')
+    apiFetch('/api/engine/models')
       .then((r) => (r.ok ? r.json() : { models: [] }))
       .then((d) => {
         ollamaModels = d.models ?? [];

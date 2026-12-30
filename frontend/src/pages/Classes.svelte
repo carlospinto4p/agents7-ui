@@ -1,5 +1,6 @@
 <script>
   import { onMount } from 'svelte';
+  import { apiFetch } from '../lib/api.js';
 
   // Agent class-hierarchy diagram. Data comes from the backend's
   // /api/classes endpoint, which introspects BaseAgent.__subclasses__()
@@ -40,7 +41,7 @@
   }
 
   onMount(() => {
-    fetch('/api/classes')
+    apiFetch('/api/classes')
       .then((r) => r.json())
       .then((d) => {
         classes = d.classes ?? [];
