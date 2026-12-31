@@ -2,6 +2,14 @@
 ## Changelog - agents7 UI
 
 
+### v1.1.3 - 31st December 2026
+
+- Fixed the Reads page on a folder that holds other JSON files beside its
+  recordings: it answered 400 and showed nothing. `routers/reads.py` now
+  leaves those files out, and the page names them.
+- A folder with no recording is no longer listed as a read.
+
+
 ### v1.1.2 - 31st December 2026
 
 - Updated the comments and help text of two changelog scripts from their

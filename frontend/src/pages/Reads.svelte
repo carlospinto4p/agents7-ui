@@ -334,6 +334,11 @@
           You can still add feedback.
         </p>
       {/if}
+      {#if detail.skipped?.length}
+        <p class="nospec" data-testid="skipped">
+          Not chat recordings, so not shown: {detail.skipped.join(', ')}
+        </p>
+      {/if}
       {#if review && detail.caveat}
         <div class="caveat">{@html detail.caveat}</div>
       {/if}

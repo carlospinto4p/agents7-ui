@@ -27,7 +27,11 @@ from agents7.eval.chat_feedback import (
     render_feedback,
     save_feedback,
 )
-from agents7.eval.chat_review import load_recording, read_payload
+from agents7.eval.chat_review import (
+    Recording,
+    load_recording,
+    read_payload,
+)
 from agents7.exceptions import Agents7Exception
 from cloud_setup import upload_changed
 from fastapi import APIRouter, HTTPException
@@ -80,26 +84,49 @@ def _resolve(rel: str) -> Path:
     return resolved
 
 
-def _recordings(folder: Path) -> list[Path]:
-    """The recording files in a read folder, in name order.
+def _recordings(folder: Path) -> tuple[dict[str, Recording], list[str]]:
+    """The recordings in a read folder, in name order.
 
-    A read folder also holds `read.yml` and `feedback.yml`, and may
-    hold a generated `read.html`; only the JSON is a recording.
+    A read folder may hold other JSON beside them, such as a guard's
+    verdicts. A file that does not load as a recording is left out and
+    named, so the page can say so.
 
     :param folder: The read directory.
-    :return: Recording paths.
+    :return: The recordings by file stem, and the names of the JSON
+        files that are not recordings.
     """
-    return sorted(p for p in folder.glob("*.json") if p.is_file())
+    recordings: dict[str, Recording] = {}
+    skipped: list[str] = []
+    for path in sorted(p for p in folder.glob("*.json") if p.is_file()):
+        try:
+            recordings[path.stem] = load_recording(path)
+        except Agents7Exception:
+            skipped.append(path.name)
+    return recordings, skipped
+
+
+def _first_recording(folder: Path, path: str) -> Recording:
+    """The first recording of a read, which names its agent.
+
+    :param folder: The read directory.
+    :param path: The path the caller asked for, for the error.
+    :return: The recording.
+    :raises HTTPException: If the folder holds none.
+    """
+    recordings, _ = _recordings(folder)
+    if not recordings:
+        raise HTTPException(404, f"No recordings in {path}.")
+    return next(iter(recordings.values()))
 
 
 def _discover() -> list[Path]:
-    """Every read folder under the catalog.
+    """Every folder under the catalog that could be a read.
 
     Walked on each call rather than cached, for the same reason the
     catalog router walks: a read recorded five minutes ago should
     not need a backend restart to appear.
 
-    :return: Sorted read folders.
+    :return: Sorted folders, with or without recordings.
     """
     found: list[Path] = []
     for dirpath, dirnames, _ in os.walk(CATALOG_PATH):
@@ -112,7 +139,7 @@ def _discover() -> list[Path]:
         if here.parts[-2:] != _READS_DIR:
             continue
         for child in sorted(here.iterdir()):
-            if child.is_dir() and _recordings(child):
+            if child.is_dir():
                 found.append(child)
     return found
 
@@ -199,19 +226,18 @@ def list_reads() -> dict:
     root = CATALOG_PATH.resolve()
     reads = []
     for folder in _discover():
-        recordings = _recordings(folder)
-        agent, version = "unknown", "unknown"
-        try:
-            first = load_recording(recordings[0])
-            agent, version = first.agent, first.agent_version
-        except Agents7Exception:
-            logger.warning("Unreadable recording in %s", folder)
+        recordings, skipped = _recordings(folder)
+        if not recordings:
+            if skipped:
+                logger.warning("No readable recording in %s", folder)
+            continue
+        first = next(iter(recordings.values()))
         reads.append(
             {
                 "path": str(folder.resolve().relative_to(root)),
                 "id": folder.name,
-                "agent": agent,
-                "agent_version": version,
+                "agent": first.agent,
+                "agent_version": first.agent_version,
                 "conversations": len(recordings),
                 "has_read_spec": _read_spec(folder).exists(),
                 "has_feedback": _feedback_path(folder).exists(),
@@ -235,7 +261,7 @@ def read_detail(path: str) -> dict:
     :return: The payload the page renders.
     """
     folder = _resolve(path)
-    recordings = _recordings(folder)
+    recordings, skipped = _recordings(folder)
     if not recordings:
         raise HTTPException(404, f"No recordings in {path}.")
 
@@ -256,16 +282,19 @@ def read_detail(path: str) -> dict:
     )
     payload["path"] = path
     payload["has_read_spec"] = spec.exists()
+    payload["skipped"] = skipped
     payload["verdict_kinds"] = dict(VERDICTS)
     payload["feedback"] = feedback.to_dict()
     return payload
 
 
-def _payload_without_spec(folder: Path, recordings: list[Path]) -> dict:
+def _payload_without_spec(
+    folder: Path, recordings: dict[str, Recording]
+) -> dict:
     """Build a read payload from recordings alone.
 
     :param folder: The read directory.
-    :param recordings: Its recording files.
+    :param recordings: Its recordings by file stem.
     :return: The same shape `read_payload` returns, with the parts
         that only a spec can supply left empty.
     """
@@ -276,10 +305,10 @@ def _payload_without_spec(folder: Path, recordings: list[Path]) -> dict:
 
     conversations = tuple(
         ReviewedConversation(
-            recording=load_recording(path),
-            title=path.stem,
+            recording=recording,
+            title=stem,
         )
-        for path in recordings
+        for stem, recording in recordings.items()
     )
     return read_payload(
         Read(
@@ -303,10 +332,7 @@ def save_read_feedback(path: str, body: FeedbackIn) -> dict:
     """
     started = time.time()
     folder = _resolve(path)
-    recordings = _recordings(folder)
-    if not recordings:
-        raise HTTPException(404, f"No recordings in {path}.")
-    first = load_recording(recordings[0])
+    first = _first_recording(folder, path)
     existing = _load_or_blank(folder, first.agent, first.agent_version)
 
     try:
@@ -366,10 +392,7 @@ def read_report(path: str) -> dict:
     :return: The Markdown report and the derived counts.
     """
     folder = _resolve(path)
-    recordings = _recordings(folder)
-    if not recordings:
-        raise HTTPException(404, f"No recordings in {path}.")
-    first = load_recording(recordings[0])
+    first = _first_recording(folder, path)
     feedback = _load_or_blank(folder, first.agent, first.agent_version)
     return {
         "report": render_feedback(feedback),

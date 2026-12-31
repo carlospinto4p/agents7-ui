@@ -11,6 +11,9 @@ under the catalog and shows each conversation as a chat. Above the chat,
 a block lists what the conversation ran with: the run, the context it
 was given, what the agent already knew, and the prompt variants it drew.
 
+The folder may hold other JSON files. They are left out, and the page
+names them. A folder with no recording is not listed.
+
 ## Recording a conversation
 
 A script can record one with `ConversationRecorder`. Or hold one on the

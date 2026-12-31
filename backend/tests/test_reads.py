@@ -24,6 +24,13 @@ from routers.reads import (
 # `test_cloud_setup.py` saves feedback into the same read.
 
 
+def _add_verdicts(folder) -> None:
+    """Add a JSON list, named to come before the recordings."""
+    (folder / "a-verdicts.json").write_text(
+        json.dumps([{"case": "one", "accepted": False}]), encoding="utf-8"
+    )
+
+
 # ── Discovery ──────────────────────────────────────────────────────
 
 
@@ -38,6 +45,21 @@ def test_a_read_folder_is_discovered(catalog, read_path):
 def test_a_folder_with_no_recordings_is_not_a_read(catalog):
     _, folder = catalog
     (folder.parent / "empty").mkdir()
+    assert len(list_reads()["reads"]) == 1
+
+
+def test_a_json_that_is_not_a_recording_is_not_counted(catalog):
+    _, folder = catalog
+    _add_verdicts(folder)
+    assert list_reads()["reads"][0]["conversations"] == 2
+    assert list_reads()["reads"][0]["agent"] == "demo"
+
+
+def test_a_folder_with_only_other_json_is_not_a_read(catalog):
+    _, folder = catalog
+    other = folder.parent / "other"
+    other.mkdir()
+    _add_verdicts(other)
     assert len(list_reads()["reads"]) == 1
 
 
@@ -80,6 +102,29 @@ def test_recordings_are_served_without_a_spec(catalog, read_path):
     payload = read_detail(read_path)
     assert payload["has_read_spec"] is False
     assert [c["id"] for c in payload["conversations"]] == ["cold", "warm"]
+
+
+def test_a_json_that_is_not_a_recording_is_skipped(catalog, read_path):
+    _, folder = catalog
+    _add_verdicts(folder)
+    payload = read_detail(read_path)
+    assert [c["id"] for c in payload["conversations"]] == ["cold", "warm"]
+    assert payload["skipped"] == ["a-verdicts.json"]
+
+
+def test_nothing_is_skipped_when_every_file_is_a_recording(
+    catalog, read_path
+):
+    assert read_detail(read_path)["skipped"] == []
+
+
+def test_feedback_works_beside_a_json_that_is_not_a_recording(
+    catalog, read_path
+):
+    _, folder = catalog
+    _add_verdicts(folder)
+    save_read_feedback(read_path, FeedbackIn(entries=[_entry()]))
+    assert read_report(read_path)["eval_rows"] == 1
 
 
 def test_the_payload_carries_the_conversation_context(catalog, read_path):

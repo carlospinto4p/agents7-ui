@@ -64,9 +64,10 @@ export const CONVERSATIONS = [
  *
  * @param page    Playwright page.
  * @param entries Feedback entries the read already carries.
+ * @param extra   Fields to add to the read's detail.
  * @returns The body of every feedback save the page made.
  */
-export async function openRead(page, entries = []) {
+export async function openRead(page, entries = [], extra = {}) {
   await stubApi(page);
 
   let stored = [...entries];
@@ -115,6 +116,7 @@ export async function openRead(page, entries = []) {
         note_kinds: {},
         conversations: CONVERSATIONS,
         feedback: answer().feedback,
+        ...extra,
       },
     }),
   );
