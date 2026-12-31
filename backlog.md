@@ -7,8 +7,14 @@
   sidebar, save a correction on the Reads page and download a report.
   The folder and save windows, and a chat reply arriving in the window,
   were not tried by hand. (MEDIUM, S)
-- [ ] **Take the README's three screenshots again.** `docs/screenshots/`
-  shows the browser version with the old sidebar mark. (LOW, S)
+- [ ] **Take the README's Chatter and Eval screenshots again.**
+  `chatter.png` and `eval.png` in `docs/screenshots/` still show the
+  browser version with the old sidebar mark. `catalog.png` was retaken on
+  31st December 2026 with `scripts/headless_shot.sh`. The other two need a
+  computer with Ollama, for real answers from the sample persona and the
+  sentiment classifier, and somebody or something (`wtype`) to type and
+  press the buttons, which the script does not do. Retake `catalog.png`
+  there too: it shows Ollama as stopped. (LOW, S)
 
 ### 2026.12.30 (backend on AWS)
 

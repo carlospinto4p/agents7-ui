@@ -2,6 +2,11 @@
 ## Changelog - agents7 UI
 
 
+### v1.1.5 - 31st December 2026
+
+- Retook the README's Catalog screenshot, from the desktop app.
+
+
 ### v1.1.4 - 31st December 2026
 
 - Fixed browser tests that failed at random when a source file changed during
