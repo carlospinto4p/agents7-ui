@@ -111,8 +111,9 @@ From `backend/`:
 uv run pytest tests/ -v
 ```
 
-Browser tests, from `frontend/`. They need no backend: every `/api`
-call is stubbed.
+Browser tests, from `frontend/`. They build the page first and need no
+backend: every `/api` call is stubbed. Close `tauri dev` before running
+them, because both use port 5186.
 
 ```bash
 corepack pnpm exec playwright install chromium   # once per machine

@@ -65,16 +65,31 @@ test('without a folder the button asks for one', async ({ page }) => {
 
 test('downloads go through the save window', async ({ page }) => {
   await stubApi(page);
-  await page.goto('/');
+  await page.route('**/api/chat/start/**', (route) =>
+    route.fulfill({ json: { session_id: 'sess-1' } }),
+  );
+  await page.route('**/api/chat/*/stream', (route) =>
+    route.fulfill({
+      contentType: 'text/event-stream',
+      body: 'data: {"delta": "buenas"}\n\nevent: done\ndata: {}\n\n',
+    }),
+  );
+  await page.goto('/#/chatter');
+  await page.locator('.input-row textarea').fill('hola');
+  await page.locator('.send-btn').click();
+  await expect(page.locator('.bubble.assistant .bubble-text')).toHaveText(
+    'buenas',
+  );
 
-  await page.evaluate(async () => {
-    const path = '/src/lib/format.js';
-    const { downloadJson } = await import(path);
-    downloadJson('out.json', { a: 1 });
-  });
+  await page.getByRole('button', { name: 'Transcript' }).click();
 
-  expect(await calls(page, 'save_text')).toEqual([
-    ['save_text', { name: 'out.json', text: '{\n  "a": 1\n}' }],
+  const saved = await calls(page, 'save_text');
+  expect(saved).toHaveLength(1);
+  const { name, text } = saved[0][1];
+  expect(name).toBe('chat-test_chatter.json');
+  expect(JSON.parse(text)).toMatchObject([
+    { role: 'user', text: 'hola' },
+    { role: 'assistant', text: 'buenas' },
   ]);
 });
 

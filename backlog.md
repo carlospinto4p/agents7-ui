@@ -9,12 +9,6 @@
   were not tried by hand. (MEDIUM, S)
 - [ ] **Take the README's three screenshots again.** `docs/screenshots/`
   shows the browser version with the old sidebar mark. (LOW, S)
-- [ ] **A page test once found an empty page.** `chatter-save-read.spec.js`,
-  "saving sends the names typed", waited 5 seconds for the transcript and
-  the page had drawn nothing, on 30th December 2026. The cause is not
-  known: 354 repeats of the chat tests and two more full runs did not show
-  it. If it returns, run with `--trace=retain-on-failure` and read the
-  trace. (LOW, S)
 
 ### 2026.12.30 (backend on AWS)
 

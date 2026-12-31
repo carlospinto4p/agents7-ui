@@ -2,6 +2,16 @@
 ## Changelog - agents7 UI
 
 
+### v1.1.4 - 31st December 2026
+
+- Fixed browser tests that failed at random when a source file changed during
+  a run. `frontend/playwright.config.js` now tests the built page instead of
+  the development server, which reloads the page on every change.
+- A failed browser test keeps its trace.
+- The download test presses the Transcript button instead of importing the
+  source file.
+
+
 ### v1.1.3 - 31st December 2026
 
 - Fixed the Reads page on a folder that holds other JSON files beside its
