@@ -1,6 +1,6 @@
 [project]
 name = "agents7-ui-backend"
-version = "1.1.6"
+version = "1.1.7"
 requires-python = ">=3.11"
 dependencies = [
     "fastapi>=0.115.0",

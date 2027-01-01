@@ -2,6 +2,12 @@
 ## Changelog - agents7 UI
 
 
+### v1.1.7 - 1st January 2027
+
+- Updated `zbus` to 5.19.3, for an advisory published on 31st December 2026
+  (RUSTSEC-2026-0752): a deadlock could stop a D-Bus service from answering.
+
+
 ### v1.1.6 - 1st January 2027
 
 - Rotated changelog: archived 5 entries to `changelog/2026.md`.
